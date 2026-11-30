@@ -109,6 +109,13 @@
 				<version>0.1.5</version>
 			</dependency>
 
+			<!-- Temporary override for CVE-2026-134841..CVE-2026-134848 until Spring Boot manages >= 42.7.15 -->
+			<dependency>
+				<groupId>org.postgresql</groupId>
+				<artifactId>postgresql</artifactId>
+				<version>42.7.15</version>
+			</dependency>
+
 			<dependency>
 				<groupId>io.zipkin.gcp</groupId>
 				<artifactId>zipkin-sender-stackdriver</artifactId>
