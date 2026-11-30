@@ -74,7 +74,10 @@ public class AppEngineAudienceProvider implements AudienceProvider, AutoCloseabl
   }
 
   /**
-   * Sets the Resource Manager v3 {@link ProjectsClient} used to resolve project numbers.
+   * Sets the Resource Manager v3 {@link ProjectsClient} used to resolve project numbers. Clears any
+   * previously configured {@link ResourceManager} (last setter called takes precedence) and closes
+   * any internally created {@link ProjectsClient}. Caller-supplied {@link ProjectsClient} instances
+   * are not closed by this provider.
    *
    * @param projectsClient the {@link ProjectsClient} to use; must not be {@code null}
    */
@@ -87,7 +90,9 @@ public class AppEngineAudienceProvider implements AudienceProvider, AutoCloseabl
   }
 
   /**
-   * Sets the legacy {@link ResourceManager} client used to resolve project numbers.
+   * Sets the legacy {@link ResourceManager} client used to resolve project numbers. Clears any
+   * previously configured {@link ProjectsClient} (last setter called takes precedence) and closes
+   * any internally created {@link ProjectsClient}.
    *
    * @param resourceManager the legacy {@link ResourceManager} to use; must not be {@code null}
    * @deprecated Use {@link #setProjectsClient(ProjectsClient)} instead.
