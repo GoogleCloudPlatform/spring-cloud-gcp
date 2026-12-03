@@ -20,14 +20,18 @@ import com.google.api.gax.batching.FlowController.LimitExceededBehavior;
 import com.google.api.gax.rpc.StatusCode.Code;
 import com.google.cloud.spring.pubsub.support.PubSubSubscriptionUtils;
 import com.google.pubsub.v1.ProjectSubscriptionName;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 /** Properties for Publisher or Subscriber specific configurations. */
 public class PubSubConfiguration {
@@ -306,19 +310,79 @@ public class PubSubConfiguration {
 
   /**
    * Returns the universe domain. The subscription-specific property takes precedence if both global
-   * and subscription-specific properties are set. If subscription-specific configuration is not set
-   * then the global configuration is picked.
+   * and subscription-specific properties are set. If neither is set, falls back to {@link
+   * #resolveUniverseDomain()} (global subscriber, publisher, or unambiguous per-subscription
+   * configuration).
    *
    * @param subscriptionName subscription name
    * @param projectId project id
-   * @return pull endpoint
+   * @return resolved universe domain, or {@code null} if none is configured
    */
   public String computeSubscriberUniverseDomain(String subscriptionName, String projectId) {
     String universeDomain =
         getSubscriptionProperties(
                 PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId))
             .getUniverseDomain();
-    return universeDomain != null ? universeDomain : this.globalSubscriber.getUniverseDomain();
+    if (universeDomain != null) {
+      return universeDomain;
+    }
+    String globalUniverseDomain = this.globalSubscriber.getUniverseDomain();
+    if (globalUniverseDomain != null) {
+      return globalUniverseDomain;
+    }
+    return resolveUniverseDomain();
+  }
+
+  /**
+   * Resolves the default universe domain configured across Pub/Sub properties for shared clients
+   * (health checks, admin clients, metrics, and fallback stubs). Checks publisher and global
+   * subscriber properties first (failing if both are set to different values), and falls back to
+   * per-subscription {@code universe-domain} settings when neither global property is set.
+   *
+   * @return resolved universe domain, or {@code null} if none is configured
+   * @throws IllegalArgumentException if conflicting universe domains are configured
+   */
+  @Nullable
+  public String resolveUniverseDomain() {
+    String publisherUniverseDomain = this.publisher.getUniverseDomain();
+    String subscriberUniverseDomain = this.globalSubscriber.getUniverseDomain();
+    boolean hasPublisher = StringUtils.hasText(publisherUniverseDomain);
+    boolean hasSubscriber = StringUtils.hasText(subscriberUniverseDomain);
+    if (hasPublisher
+        && hasSubscriber
+        && !publisherUniverseDomain.equals(subscriberUniverseDomain)) {
+      throw new IllegalArgumentException(
+          String.format(
+              "Conflicting universe domains configured: publisher (%s) and subscriber (%s) must"
+                  + " match.",
+              publisherUniverseDomain, subscriberUniverseDomain));
+    }
+    if (hasPublisher) {
+      return publisherUniverseDomain;
+    }
+    if (hasSubscriber) {
+      return subscriberUniverseDomain;
+    }
+    // Fall back to per-subscription settings when no global publisher/subscriber universe domain
+    // is configured, using the raw subscription map if initialize() has not run yet (e.g. during
+    // PubSubSubscriptionHealthIndicatorAutoConfiguration).
+    Collection<Subscriber> subscriptionConfigs =
+        this.fullyQualifiedSubscriptionProperties != null
+            ? this.fullyQualifiedSubscriptionProperties.values()
+            : this.subscription.values();
+    Set<String> perSubscriptionDomains = new LinkedHashSet<>();
+    for (Subscriber sub : subscriptionConfigs) {
+      if (sub != null && StringUtils.hasText(sub.getUniverseDomain())) {
+        perSubscriptionDomains.add(sub.getUniverseDomain());
+      }
+    }
+    if (perSubscriptionDomains.size() > 1) {
+      throw new IllegalArgumentException(
+          "Conflicting per-subscription universe domains configured without a global"
+              + " publisher/subscriber universe domain: "
+              + perSubscriptionDomains);
+    }
+    return perSubscriptionDomains.isEmpty() ? null : perSubscriptionDomains.iterator().next();
   }
 
   /**

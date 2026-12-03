@@ -99,6 +99,28 @@ class PubSubSubscriptionHealthIndicatorAutoConfigurationTests {
   }
 
   @Test
+  void metricServiceClientPropagatesPerSubscriptionUniverseDomain() {
+    new ApplicationContextRunner()
+        .withConfiguration(
+            AutoConfigurations.of(
+                PubSubSubscriptionHealthIndicatorAutoConfiguration.class,
+                GcpPubSubAutoConfiguration.class))
+        .withBean(GcpProjectIdProvider.class, () -> () -> "fake project")
+        .withBean(CredentialsProvider.class, () -> () -> TestUtils.MOCK_CREDENTIALS)
+        .withPropertyValues(
+            "spring.cloud.gcp.pubsub.health.lagThreshold=1",
+            "spring.cloud.gcp.pubsub.health.backlogThreshold=1",
+            "spring.cloud.gcp.pubsub.subscription.my-sub.universe-domain=sub.example.com")
+        .run(
+            ctx -> {
+              MetricServiceClient client = ctx.getBean(MetricServiceClient.class);
+              assertThat(client.getSettings().getUniverseDomain()).isEqualTo("sub.example.com");
+              assertThat(client.getSettings().getEndpoint())
+                  .isEqualTo("monitoring.sub.example.com:443");
+            });
+  }
+
+  @Test
   void metricServiceClientFailsOnConflictingUniverseDomains() {
     new ApplicationContextRunner()
         .withConfiguration(
