@@ -1003,4 +1003,30 @@ class DefaultSubscriberFactoryTests {
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Conflicting per-subscription universe domains");
   }
+
+  @Test
+  void blankPerSubscriptionAndFactoryOverridesFallBackToGlobalUniverseDomainAndEndpoint()
+      throws IOException {
+    PubSubConfiguration config = new PubSubConfiguration();
+    config.getSubscriber().setUniverseDomain("global.example.com");
+    config.getSubscriber().setPullEndpoint("global-endpoint.example.com:443");
+    PubSubConfiguration.Subscriber selective = new PubSubConfiguration.Subscriber();
+    selective.setUniverseDomain("");
+    selective.setPullEndpoint("   ");
+    config.setSubscription(Collections.singletonMap("custom-sub", selective));
+    config.initialize("angeldust");
+
+    DefaultSubscriberFactory factory = new DefaultSubscriberFactory(() -> "angeldust", config);
+    factory.setCredentialsProvider(NoCredentialsProvider.create());
+    factory.setUniverseDomain(" ");
+    factory.setPullEndpoint("");
+
+    SubscriberStubSettings selectiveStub = factory.buildSubscriberStubSettings("custom-sub");
+    assertThat(selectiveStub.getUniverseDomain()).isEqualTo("global.example.com");
+    assertThat(selectiveStub.getEndpoint()).isEqualTo("global-endpoint.example.com:443");
+
+    SubscriberStubSettings globalStub = factory.buildGlobalSubscriberStubSettings();
+    assertThat(globalStub.getUniverseDomain()).isEqualTo("global.example.com");
+    assertThat(globalStub.getEndpoint()).isEqualTo("global-endpoint.example.com:443");
+  }
 }
