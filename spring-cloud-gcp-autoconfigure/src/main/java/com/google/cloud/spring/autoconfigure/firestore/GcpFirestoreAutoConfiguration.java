@@ -22,6 +22,7 @@ import com.google.api.gax.core.NoCredentialsProvider;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
 import com.google.api.gax.rpc.EndpointContext;
 import com.google.api.gax.rpc.internal.Headers;
+import com.google.auth.ApiKeyCredentials;
 import com.google.auth.Credentials;
 import com.google.cloud.NoCredentials;
 import com.google.cloud.firestore.Firestore;
@@ -157,7 +158,11 @@ public class GcpFirestoreAutoConfiguration {
    */
   static void validateUniverseDomain(Credentials credentials, String expectedUniverseDomain)
       throws IOException {
-    if (credentials == null || credentials instanceof NoCredentials) {
+    // Skip credentials that carry no universe metadata (null, NoCredentials, or ApiKeyCredentials
+    // which inherit googleapis.com by default), matching GAX EndpointContext validation.
+    if (credentials == null
+        || credentials instanceof NoCredentials
+        || credentials instanceof ApiKeyCredentials) {
       return;
     }
     String credentialsUniverseDomain = credentials.getUniverseDomain();
