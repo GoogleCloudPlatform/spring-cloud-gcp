@@ -285,9 +285,15 @@ public class PubSubConfiguration {
    */
   public String computePullEndpoint(String subscriptionName, String projectId) {
     String pullEndpoint =
-        getSubscriptionProperties(PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId))
-        .getPullEndpoint();
-    return pullEndpoint != null ? pullEndpoint : this.globalSubscriber.getPullEndpoint();
+        getSubscriptionProperties(
+                PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId))
+            .getPullEndpoint();
+    // Ignore blank per-subscription values (e.g. from unset placeholders) so global defaults apply.
+    if (StringUtils.hasText(pullEndpoint)) {
+      return pullEndpoint;
+    }
+    String globalPullEndpoint = this.globalSubscriber.getPullEndpoint();
+    return StringUtils.hasText(globalPullEndpoint) ? globalPullEndpoint : null;
   }
 
   /**
@@ -305,14 +311,15 @@ public class PubSubConfiguration {
         getSubscriptionProperties(
                 PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId))
             .getUniverseDomain();
-    if (universeDomain != null) {
+    // Ignore blank per-subscription values (e.g. from unset placeholders) so they do not shadow
+    // global subscriber universe domain configuration.
+    if (StringUtils.hasText(universeDomain)) {
       return universeDomain;
     }
     String globalUniverseDomain = this.globalSubscriber.getUniverseDomain();
-    if (globalUniverseDomain != null) {
-      return globalUniverseDomain;
-    }
-    return resolveUniverseDomain();
+    return StringUtils.hasText(globalUniverseDomain)
+        ? globalUniverseDomain
+        : resolveUniverseDomain();
   }
 
   /**
