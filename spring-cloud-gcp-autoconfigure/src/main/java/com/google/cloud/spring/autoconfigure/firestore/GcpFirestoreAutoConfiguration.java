@@ -42,6 +42,7 @@ import io.grpc.Metadata;
 import io.grpc.auth.MoreCallCredentials;
 import io.grpc.stub.MetadataUtils;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.function.Function;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -120,6 +121,15 @@ public class GcpFirestoreAutoConfiguration {
   @Bean
   @ConditionalOnMissingBean
   public FirestoreOptions firestoreOptions() {
+    // Validate the credentials' universe domain on the sync path so sync-only apps (without
+    // Reactor) fail closed on universe mismatches, including Compute Engine metadata credentials
+    // that GAX skips during EndpointContext validation.
+    try {
+      validateUniverseDomain(this.credentialsProvider.getCredentials(), this.universeDomain);
+    } catch (IOException ex) {
+      throw new UncheckedIOException(
+          "Failed to validate Firestore credentials universe domain.", ex);
+    }
     return FirestoreOptions.getDefaultInstance().toBuilder()
         .setCredentialsProvider(this.credentialsProvider)
         .setProjectId(this.projectId)
