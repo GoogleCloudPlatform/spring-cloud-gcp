@@ -383,7 +383,13 @@ public class GcpPubSubAutoConfiguration {
     batchingSettings.ifAvailable(factory::setBatchingSettings);
     factory.setEnableMessageOrdering(gcpPubSubProperties.getPublisher().getEnableMessageOrdering());
     factory.setEndpoint(gcpPubSubProperties.getPublisher().getEndpoint());
-    factory.setUniverseDomain(gcpPubSubProperties.getPublisher().getUniverseDomain());
+    String publisherUniverseDomain = gcpPubSubProperties.getPublisher().getUniverseDomain();
+    // Fall back to resolved Pub/Sub universe domain (e.g. subscriber or unambiguous
+    // per-subscription setting) when publisher.universe-domain is unset.
+    factory.setUniverseDomain(
+        StringUtils.hasText(publisherUniverseDomain)
+            ? publisherUniverseDomain
+            : gcpPubSubProperties.resolveUniverseDomain());
 
     List<PublisherCustomizer> customizers =
         customizersProvider.orderedStream().collect(Collectors.toList());
@@ -427,7 +433,7 @@ public class GcpPubSubAutoConfiguration {
       if (StringUtils.hasText(endpoint)) {
         settingsBuilder.setEndpoint(endpoint);
       }
-      String universeDomain = resolveUniverseDomain(this.gcpPubSubProperties);
+      String universeDomain = this.gcpPubSubProperties.resolveUniverseDomain();
       if (universeDomain != null) {
         settingsBuilder.setUniverseDomain(universeDomain);
       }
@@ -450,7 +456,7 @@ public class GcpPubSubAutoConfiguration {
               .setTransportChannelProvider(subscriberTransportChannelProvider);
       // Propagate configured universe domain so subscription admin RPCs do not fall back to
       // googleapis.com.
-      String universeDomain = resolveUniverseDomain(this.gcpPubSubProperties);
+      String universeDomain = this.gcpPubSubProperties.resolveUniverseDomain();
       if (universeDomain != null) {
         settingsBuilder.setUniverseDomain(universeDomain);
       }
@@ -458,29 +464,6 @@ public class GcpPubSubAutoConfiguration {
     } catch (IOException ioe) {
       throw new PubSubException("An error occurred while creating SubscriptionAdminClient.", ioe);
     }
-  }
-
-  /**
-   * Resolves the configured universe domain from publisher/subscriber properties, failing if both
-   * are explicitly set to different values.
-   */
-  private static String resolveUniverseDomain(GcpPubSubProperties properties) {
-    String publisherUniverseDomain = properties.getPublisher().getUniverseDomain();
-    String subscriberUniverseDomain = properties.getSubscriber().getUniverseDomain();
-    boolean hasPublisher = StringUtils.hasText(publisherUniverseDomain);
-    boolean hasSubscriber = StringUtils.hasText(subscriberUniverseDomain);
-    if (hasPublisher
-        && hasSubscriber
-        && !publisherUniverseDomain.equals(subscriberUniverseDomain)) {
-      throw new IllegalArgumentException(
-          String.format(
-              "Conflicting universe domains configured: publisher (%s) and subscriber (%s) must"
-                  + " match.",
-              publisherUniverseDomain, subscriberUniverseDomain));
-    }
-    return hasPublisher
-        ? publisherUniverseDomain
-        : (hasSubscriber ? subscriberUniverseDomain : null);
   }
 
   @Bean
