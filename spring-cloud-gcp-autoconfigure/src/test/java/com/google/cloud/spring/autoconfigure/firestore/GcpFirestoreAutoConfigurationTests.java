@@ -170,6 +170,22 @@ class GcpFirestoreAutoConfigurationTests {
   }
 
   @Test
+  void testUnsetUniverseDomainLeavesFirestoreOptionsUniverseDomainNull() throws Exception {
+    GcpFirestoreProperties properties = new GcpFirestoreProperties();
+    properties.setProjectId("test-project");
+
+    GcpFirestoreAutoConfiguration config =
+        new GcpFirestoreAutoConfiguration(
+            properties, () -> "test-project", () -> TestUtils.MOCK_CREDENTIALS, env -> null);
+
+    FirestoreOptions options = config.firestoreOptions();
+    assertThat(options.getUniverseDomain()).isNull();
+    InstantiatingGrpcChannelProvider channelProvider =
+        (InstantiatingGrpcChannelProvider) options.getTransportChannelProvider();
+    assertThat(channelProvider.getEndpoint()).isEqualTo("firestore.googleapis.com:443");
+  }
+
+  @Test
   void testReactiveStubRejectsMismatchedCredentialsUniverseDomain() throws Exception {
     Credentials mismatchedCredentials =
         Mockito.mock(Credentials.class, Mockito.withSettings().withoutAnnotations());
