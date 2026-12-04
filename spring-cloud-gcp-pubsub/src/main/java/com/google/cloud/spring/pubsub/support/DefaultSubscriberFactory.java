@@ -363,12 +363,12 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
       subscriberStubSettings.setEndpoint(endpoint);
     }
 
-    // Propagate configured universe domain (explicit override or global subscriber property) so
+    // Propagate configured universe domain (explicit override or resolved Pub/Sub property) so
     // pull stubs do not fall back to googleapis.com.
     String universeDomain =
         this.universeDomain != null
             ? this.universeDomain
-            : this.pubSubConfiguration.getSubscriber().getUniverseDomain();
+            : this.pubSubConfiguration.resolveUniverseDomain();
     if (StringUtils.hasText(universeDomain)) {
       subscriberStubSettings.setUniverseDomain(universeDomain);
     }
