@@ -15,6 +15,30 @@ history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
 
+## [8.3.2](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.3.1...v8.3.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** temporarily override org.postgresql:postgresql to 42.7.15 ([#4731](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4731)) ([a7d59d4](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/a7d59d408add90f40d8eed2ed7f014c821f5958a))
+* **firestore:** only set universeDomain on FirestoreOptions when explicitly configured ([#4735](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4735)) ([1e26703](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/1e2670371a5de67e2d24226057a194391f5dfabb))
+* **firestore:** support universe domain and validate credentials on reactive path ([#4726](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4726)) ([78432f0](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/78432f09887b0d059ac66c5ca615f676bf47def9))
+* **firestore:** validate credentials universe domain on sync FirestoreOptions path ([#4734](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4734)) ([bc84406](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/bc84406882875b665ef03f57b2e206a278dcb2fe))
+* **iap:** migrate AppEngineAudienceProvider to Resource Manager v3 ProjectsClient ([#4730](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4730)) ([fa64eba](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/fa64eba81e2c9cf12f3a3b44b7df639a99a9d84b))
+* **pubsub:** fall back to configured publisher or per-subscription universe domain ([#4749](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4749)) ([69d3849](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/69d3849e3c13705d8f12e568ff4bdfac89328d4f))
+* **pubsub:** ignore blank per-subscription universe domain and endpoint overrides ([#4750](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4750)) ([432f862](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/432f8626fc0763fe34191c1cc39056bf0881a659))
+* **pubsub:** include monitoring read scope for MetricServiceClient per-module credentials ([#4752](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4752)) ([da1499a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/da1499ad25be1cbb5f66c0413cb49d0e258f97e8))
+* **pubsub:** propagate configured endpoint to SubscriptionAdminClient ([#4751](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4751)) ([a81db3e](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/a81db3ec4918404d4381b85f5184b03dc1e4ba21))
+* **pubsub:** propagate universe domain to subscriber stub, admin, and health indicator clients ([#4729](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4729)) ([edc34f2](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/edc34f280edb0a89f9c8483d689288b57b4b033f))
+* **secretmanager:** support universe domain for regional endpoints ([#4724](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4724)) ([f1c9684](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/f1c96845de680f2f4c579405bd6d0ce3647aeed8))
+* **trace:** support universe domain and validate credentials ([#4728](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4728)) ([427916a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/427916ad0f118de7ffeb5dcb30e750af48a1b2a2))
+* update actions/setup-go version in generateAutoConfigs workflow ([#4649](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4649)) ([4c239bd](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/4c239bdbe17b5db1d2514e9b06d1574767d743ed))
+
+
+### Documentation
+
+* point README issue link to .github/ISSUE_TEMPLATE ([#4709](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4709)) ([353dd35](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/353dd3511018759ecce41cf419247f6fccc34552))
+
 ## [8.3.1](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.3.0...v8.3.1) (2026-10-29)
 
 
