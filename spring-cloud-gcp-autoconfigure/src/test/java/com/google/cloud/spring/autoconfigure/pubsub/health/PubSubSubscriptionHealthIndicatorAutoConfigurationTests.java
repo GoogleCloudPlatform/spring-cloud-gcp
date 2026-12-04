@@ -21,10 +21,13 @@ import static org.mockito.Mockito.mock;
 
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.auth.Credentials;
+import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.cloud.monitoring.v3.MetricServiceClient;
 import com.google.cloud.spring.autoconfigure.TestUtils;
 import com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubAutoConfiguration;
+import com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubProperties;
 import com.google.cloud.spring.core.GcpProjectIdProvider;
+import com.google.cloud.spring.core.GcpScope;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -122,6 +125,35 @@ class PubSubSubscriptionHealthIndicatorAutoConfigurationTests {
               assertThat(client.getSettings().getUniverseDomain()).isEqualTo("sub.example.com");
               assertThat(client.getSettings().getEndpoint())
                   .isEqualTo("monitoring.sub.example.com:443");
+            });
+  }
+
+  @Test
+  void metricServiceClientIncludesMonitoringReadScopeForPerModuleCredentials() {
+    new ApplicationContextRunner()
+        .withConfiguration(
+            AutoConfigurations.of(
+                PubSubSubscriptionHealthIndicatorAutoConfiguration.class,
+                GcpPubSubAutoConfiguration.class))
+        .withBean(GcpProjectIdProvider.class, () -> () -> "fake project")
+        .withBean(CredentialsProvider.class, () -> () -> TestUtils.MOCK_CREDENTIALS)
+        .withPropertyValues(
+            "spring.cloud.gcp.pubsub.health.lagThreshold=1",
+            "spring.cloud.gcp.pubsub.health.backlogThreshold=1",
+            "spring.cloud.gcp.pubsub.credentials.location=classpath:fake-credential-key.json")
+        .run(
+            ctx -> {
+              MetricServiceClient client = ctx.getBean(MetricServiceClient.class);
+              ServiceAccountCredentials credentials =
+                  (ServiceAccountCredentials)
+                      client.getSettings().getCredentialsProvider().getCredentials();
+              assertThat(credentials.getScopes())
+                  .contains(
+                      GcpScope.PUBSUB.getUrl(), "https://www.googleapis.com/auth/monitoring.read");
+
+              GcpPubSubProperties properties = ctx.getBean(GcpPubSubProperties.class);
+              assertThat(properties.getCredentials().getScopes())
+                  .containsExactly(GcpScope.PUBSUB.getUrl());
             });
   }
 
