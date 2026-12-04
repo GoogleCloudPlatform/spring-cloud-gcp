@@ -43,7 +43,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.lang.Nullable;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.util.StringUtils;
 
 /**
  * @since 2.0.6
@@ -100,34 +99,11 @@ public class PubSubSubscriptionHealthIndicatorAutoConfiguration
     if (resolvedCredentialsProvider != null) {
       settingsBuilder.setCredentialsProvider(resolvedCredentialsProvider);
     }
-    String universeDomain = resolveUniverseDomain(this.gcpPubSubProperties);
+    String universeDomain = this.gcpPubSubProperties.resolveUniverseDomain();
     if (universeDomain != null) {
       settingsBuilder.setUniverseDomain(universeDomain);
     }
     return MetricServiceClient.create(settingsBuilder.build());
-  }
-
-  /**
-   * Resolves the configured universe domain from publisher/subscriber properties, failing if both
-   * are explicitly set to different values.
-   */
-  private static String resolveUniverseDomain(GcpPubSubProperties properties) {
-    String publisherUniverseDomain = properties.getPublisher().getUniverseDomain();
-    String subscriberUniverseDomain = properties.getSubscriber().getUniverseDomain();
-    boolean hasPublisher = StringUtils.hasText(publisherUniverseDomain);
-    boolean hasSubscriber = StringUtils.hasText(subscriberUniverseDomain);
-    if (hasPublisher
-        && hasSubscriber
-        && !publisherUniverseDomain.equals(subscriberUniverseDomain)) {
-      throw new IllegalArgumentException(
-          String.format(
-              "Conflicting universe domains configured: publisher (%s) and subscriber (%s) must"
-                  + " match.",
-              publisherUniverseDomain, subscriberUniverseDomain));
-    }
-    return hasPublisher
-        ? publisherUniverseDomain
-        : (hasSubscriber ? subscriberUniverseDomain : null);
   }
 
   @Bean
