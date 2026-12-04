@@ -23,11 +23,16 @@ import com.google.cloud.monitoring.v3.MetricServiceClient;
 import com.google.cloud.monitoring.v3.MetricServiceSettings;
 import com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubAutoConfiguration;
 import com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubProperties;
+import com.google.cloud.spring.core.Credentials;
+import com.google.cloud.spring.core.CredentialsSupplier;
 import com.google.cloud.spring.core.DefaultCredentialsProvider;
 import com.google.cloud.spring.core.GcpProjectIdProvider;
+import com.google.cloud.spring.core.GcpScope;
 import com.google.cloud.spring.pubsub.core.health.HealthTrackerRegistry;
 import com.google.cloud.spring.pubsub.core.health.HealthTrackerRegistryImpl;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -59,6 +64,13 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 public class PubSubSubscriptionHealthIndicatorAutoConfiguration
     extends
     CompositeHealthContributorConfiguration<PubSubSubscriptionHealthIndicator, HealthTrackerRegistry> {
+
+  private static final String MONITORING_READ_SCOPE =
+      "https://www.googleapis.com/auth/monitoring.read";
+
+  private static final String MONITORING_SCOPE = "https://www.googleapis.com/auth/monitoring";
+
+  private static final String DEFAULT_SCOPES_PLACEHOLDER = "DEFAULT_SCOPES";
 
   private final GcpPubSubProperties gcpPubSubProperties;
 
@@ -94,7 +106,8 @@ public class PubSubSubscriptionHealthIndicatorAutoConfiguration
     // fall back to default ADC or googleapis.com.
     CredentialsProvider resolvedCredentialsProvider =
         this.gcpPubSubProperties.getCredentials().hasKey()
-            ? new DefaultCredentialsProvider(this.gcpPubSubProperties)
+            ? new DefaultCredentialsProvider(
+                monitoringCredentialsSupplier(this.gcpPubSubProperties))
             : this.credentialsProvider;
     if (resolvedCredentialsProvider != null) {
       settingsBuilder.setCredentialsProvider(resolvedCredentialsProvider);
@@ -104,6 +117,33 @@ public class PubSubSubscriptionHealthIndicatorAutoConfiguration
       settingsBuilder.setUniverseDomain(universeDomain);
     }
     return MetricServiceClient.create(settingsBuilder.build());
+  }
+
+  /**
+   * Builds a non-mutating {@link CredentialsSupplier} copy with Cloud Monitoring read scope
+   * included so {@link MetricServiceClient} can query time series when per-module Pub/Sub
+   * credentials default to the Pub/Sub-only scope.
+   */
+  static CredentialsSupplier monitoringCredentialsSupplier(GcpPubSubProperties properties) {
+    Credentials source = properties.getCredentials();
+    List<String> scopes = new ArrayList<>();
+    if (source.getScopes() != null) {
+      scopes.addAll(source.getScopes());
+    }
+    boolean hasMonitoringReadScope =
+        scopes.contains(MONITORING_READ_SCOPE)
+            || scopes.contains(MONITORING_SCOPE)
+            || scopes.contains(GcpScope.CLOUD_PLATFORM.getUrl())
+            || scopes.contains(DEFAULT_SCOPES_PLACEHOLDER);
+    // Append monitoring.read when no compatible monitoring/cloud-platform scope is configured.
+    if (!hasMonitoringReadScope) {
+      scopes.add(MONITORING_READ_SCOPE);
+    }
+    Credentials copy = new Credentials();
+    copy.setLocation(source.getLocation());
+    copy.setEncodedKey(source.getEncodedKey());
+    copy.setScopes(scopes);
+    return () -> copy;
   }
 
   @Bean
