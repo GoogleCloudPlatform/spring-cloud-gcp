@@ -579,7 +579,7 @@ class GcpPubSubAutoConfigurationTests {
             "spring.cloud.gcp.pubsub.subscriber.min-duration-per-ack-extension=3",
             "spring.cloud.gcp.pubsub.subscriber.max-duration-per-ack-extension=4",
             "spring.cloud.gcp.pubsub.subscriber.parallel-pull-count=12",
-            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=my-endpoint")
+            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=my-endpoint:443")
         .run(
             ctx -> {
               GcpPubSubProperties gcpPubSubProperties = ctx.getBean(GcpPubSubProperties.class);
@@ -601,14 +601,14 @@ class GcpPubSubAutoConfigurationTests {
                       "subscription-name", projectIdProvider.getProjectId()))
                   .isEqualTo(12);
               assertThat(
-                  gcpPubSubProperties.computePullEndpoint(
-                      "subscription-name", projectIdProvider.getProjectId()))
-                  .isEqualTo("my-endpoint");
-              assertThat(gcpPubSubProperties.getSubscriber().getMaxAckExtensionPeriod()).isEqualTo(
-                  7L);
+                      gcpPubSubProperties.computePullEndpoint(
+                          "subscription-name", projectIdProvider.getProjectId()))
+                  .isEqualTo("my-endpoint:443");
+              assertThat(gcpPubSubProperties.getSubscriber().getMaxAckExtensionPeriod())
+                  .isEqualTo(7L);
               assertThat(gcpPubSubProperties.getSubscriber().getParallelPullCount()).isEqualTo(12);
               assertThat(gcpPubSubProperties.getSubscriber().getPullEndpoint())
-                  .isEqualTo("my-endpoint");
+                  .isEqualTo("my-endpoint:443");
             });
   }
 
@@ -659,12 +659,12 @@ class GcpPubSubAutoConfigurationTests {
             "spring.cloud.gcp.pubsub.subscriber.min-duration-per-ack-extension=3",
             "spring.cloud.gcp.pubsub.subscriber.max-duration-per-ack-extension=4",
             "spring.cloud.gcp.pubsub.subscriber.parallel-pull-count=10",
-            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=other-endpoint",
+            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=other-endpoint:443",
             "spring.cloud.gcp.pubsub.subscription.subscription-name.max-ack-extension-period=7",
             "spring.cloud.gcp.pubsub.subscription.subscription-name.min-duration-per-ack-extension=5",
             "spring.cloud.gcp.pubsub.subscription.subscription-name.max-duration-per-ack-extension=6",
             "spring.cloud.gcp.pubsub.subscription.subscription-name.parallel-pull-count=12",
-            "spring.cloud.gcp.pubsub.subscription.subscription-name.pull-endpoint=my-endpoint")
+            "spring.cloud.gcp.pubsub.subscription.subscription-name.pull-endpoint=my-endpoint:443")
         .run(
             ctx -> {
               GcpPubSubProperties gcpPubSubProperties = ctx.getBean(GcpPubSubProperties.class);
@@ -686,9 +686,9 @@ class GcpPubSubAutoConfigurationTests {
                       "subscription-name", projectIdProvider.getProjectId()))
                   .isEqualTo(12);
               assertThat(
-                  gcpPubSubProperties.computePullEndpoint(
-                      "subscription-name", projectIdProvider.getProjectId()))
-                  .isEqualTo("my-endpoint");
+                      gcpPubSubProperties.computePullEndpoint(
+                          "subscription-name", projectIdProvider.getProjectId()))
+                  .isEqualTo("my-endpoint:443");
               assertThat(
                   gcpPubSubProperties.computeMaxAckExtensionPeriod(
                       "other", projectIdProvider.getProjectId()))
@@ -706,9 +706,9 @@ class GcpPubSubAutoConfigurationTests {
                       "other", projectIdProvider.getProjectId()))
                   .isEqualTo(10);
               assertThat(
-                  gcpPubSubProperties.computePullEndpoint(
-                      "other", projectIdProvider.getProjectId()))
-                  .isEqualTo("other-endpoint");
+                      gcpPubSubProperties.computePullEndpoint(
+                          "other", projectIdProvider.getProjectId()))
+                  .isEqualTo("other-endpoint:443");
 
               assertThat(gcpPubSubProperties.getFullyQualifiedSubscriberProperties()).hasSize(1);
               assertThat(gcpPubSubProperties.getFullyQualifiedSubscriberProperties())
@@ -725,7 +725,7 @@ class GcpPubSubAutoConfigurationTests {
             "spring.cloud.gcp.pubsub.subscriber.min-duration-per-ack-extension=3",
             "spring.cloud.gcp.pubsub.subscriber.max-duration-per-ack-extension=4",
             "spring.cloud.gcp.pubsub.subscriber.parallel-pull-count=10",
-            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=other-endpoint",
+            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=other-endpoint:443",
             "spring.cloud.gcp.pubsub.subscription.subscription-name.executor-threads=4")
         .run(
             ctx -> {
@@ -748,9 +748,9 @@ class GcpPubSubAutoConfigurationTests {
                       "subscription-name", projectIdProvider.getProjectId()))
                   .isEqualTo(10);
               assertThat(
-                  gcpPubSubProperties.computePullEndpoint(
-                      "subscription-name", projectIdProvider.getProjectId()))
-                  .isEqualTo("other-endpoint");
+                      gcpPubSubProperties.computePullEndpoint(
+                          "subscription-name", projectIdProvider.getProjectId()))
+                  .isEqualTo("other-endpoint:443");
               assertThat(gcpPubSubProperties.getFullyQualifiedSubscriberProperties())
                   .containsKey(ProjectSubscriptionName.parse(
                       "projects/fake project/subscriptions/subscription-name"));
@@ -1531,6 +1531,30 @@ class GcpPubSubAutoConfigurationTests {
                   ctx.getBean("defaultPublisherFactory", CachingPublisherFactory.class);
               assertThat(publisherFactory)
                   .hasFieldOrPropertyWithValue("delegate.universeDomain", "sub.example.com");
+            });
+  }
+
+  @Test
+  void endpointOnlyConfigPropagatedToSubscriptionAdminClient() {
+    contextRunner
+        .withPropertyValues(
+            "spring.cloud.gcp.pubsub.subscriber.pull-endpoint=custom-sub.example.com:443")
+        .run(
+            ctx -> {
+              SubscriptionAdminClient subscriptionAdminClient =
+                  ctx.getBean(SubscriptionAdminClient.class);
+              assertThat(subscriptionAdminClient.getSettings().getEndpoint())
+                  .isEqualTo("custom-sub.example.com:443");
+            });
+
+    contextRunner
+        .withPropertyValues("spring.cloud.gcp.pubsub.publisher.endpoint=custom-pub.example.com:443")
+        .run(
+            ctx -> {
+              SubscriptionAdminClient subscriptionAdminClient =
+                  ctx.getBean(SubscriptionAdminClient.class);
+              assertThat(subscriptionAdminClient.getSettings().getEndpoint())
+                  .isEqualTo("custom-pub.example.com:443");
             });
   }
 

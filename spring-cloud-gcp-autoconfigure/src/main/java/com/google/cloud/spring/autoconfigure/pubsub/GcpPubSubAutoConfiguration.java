@@ -454,6 +454,15 @@ public class GcpPubSubAutoConfiguration {
               .setCredentialsProvider(this.finalCredentialsProvider)
               .setHeaderProvider(this.headerProvider)
               .setTransportChannelProvider(subscriberTransportChannelProvider);
+      // Propagate configured endpoint (preferring subscriber pull-endpoint, falling back to
+      // publisher endpoint) so endpoint-only configs do not fall back to googleapis.com.
+      String endpoint = this.gcpPubSubProperties.getSubscriber().getPullEndpoint();
+      if (!StringUtils.hasText(endpoint)) {
+        endpoint = this.gcpPubSubProperties.getPublisher().getEndpoint();
+      }
+      if (StringUtils.hasText(endpoint)) {
+        settingsBuilder.setEndpoint(endpoint);
+      }
       // Propagate configured universe domain so subscription admin RPCs do not fall back to
       // googleapis.com.
       String universeDomain = this.gcpPubSubProperties.resolveUniverseDomain();
