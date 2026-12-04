@@ -14,6 +14,15 @@ refer to the [commit
 history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
+## [3.9.20](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v3.9.19...v3.9.20) (2026-12-04)
+
+
+### Bug Fixes
+
+* **firestore:** only set universeDomain on FirestoreOptions when explicitly configured ([#4735](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4735)) ([#4761](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4761)) ([2e2af9c](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/2e2af9cd27e5b03f89684b5b761a77071b996da4))
+* **firestore:** support universe domain and validate credentials on reactive path ([#4726](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4726)) ([#4739](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4739)) ([5bd53f4](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/5bd53f4bd66a8a2bdeb75da7520015772902a296))
+* **firestore:** validate credentials universe domain on sync FirestoreOptions path ([#4734](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4734)) ([#4758](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4758)) ([2f5598b](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/2f5598b15ea8d54418742d4637a6f3e0bd481ac1))
+
 ## [3.9.19](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v3.9.18...v3.9.19) (2026-10-29)
 
 
