@@ -110,10 +110,10 @@ public class GcpFirestoreProperties implements CredentialsSupplier {
   }
 
   /**
-   * Resolves the universe domain from explicit configuration, falling back to {@code
-   * GOOGLE_CLOUD_UNIVERSE_DOMAIN} and then {@code googleapis.com}.
+   * Returns the explicitly configured universe domain from the property or {@code
+   * GOOGLE_CLOUD_UNIVERSE_DOMAIN} environment variable, or {@code null} when neither is set.
    */
-  String getResolvedUniverseDomain(Function<String, String> envProvider) {
+  String getConfiguredUniverseDomain(Function<String, String> envProvider) {
     if (StringUtils.hasText(this.universeDomain)) {
       return this.universeDomain;
     }
@@ -121,7 +121,16 @@ public class GcpFirestoreProperties implements CredentialsSupplier {
     if (StringUtils.hasText(envUniverseDomain)) {
       return envUniverseDomain;
     }
-    return GOOGLE_DEFAULT_UNIVERSE;
+    return null;
+  }
+
+  /**
+   * Resolves the universe domain from explicit configuration, falling back to {@code
+   * GOOGLE_CLOUD_UNIVERSE_DOMAIN} and then {@code googleapis.com}.
+   */
+  String getResolvedUniverseDomain(Function<String, String> envProvider) {
+    String configuredUniverseDomain = getConfiguredUniverseDomain(envProvider);
+    return configuredUniverseDomain != null ? configuredUniverseDomain : GOOGLE_DEFAULT_UNIVERSE;
   }
 
   /**

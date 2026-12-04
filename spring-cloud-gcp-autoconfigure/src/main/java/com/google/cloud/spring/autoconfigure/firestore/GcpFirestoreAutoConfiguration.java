@@ -82,6 +82,10 @@ public class GcpFirestoreAutoConfiguration {
 
   private final String universeDomain;
 
+  // Explicit universe domain from property or GOOGLE_CLOUD_UNIVERSE_DOMAIN; null when unset so
+  // FirestoreOptions does not pass "googleapis.com" and break GdchCredentials in GAX.
+  private final String configuredUniverseDomain;
+
   private final String firestoreRootPath;
 
   @Autowired
@@ -113,6 +117,7 @@ public class GcpFirestoreAutoConfiguration {
               : credentialsProvider);
     }
 
+    this.configuredUniverseDomain = gcpFirestoreProperties.getConfiguredUniverseDomain(envProvider);
     this.universeDomain = gcpFirestoreProperties.getResolvedUniverseDomain(envProvider);
     this.hostPort = gcpFirestoreProperties.getResolvedHostPort(envProvider);
     this.firestoreRootPath = gcpFirestoreProperties.getFirestoreRootPath(projectIdProvider);
@@ -130,15 +135,20 @@ public class GcpFirestoreAutoConfiguration {
       throw new UncheckedIOException(
           "Failed to validate Firestore credentials universe domain.", ex);
     }
-    return FirestoreOptions.getDefaultInstance().toBuilder()
-        .setCredentialsProvider(this.credentialsProvider)
-        .setProjectId(this.projectId)
-        .setDatabaseId(databaseId)
-        .setUniverseDomain(this.universeDomain)
-        .setHeaderProvider(USER_AGENT_HEADER_PROVIDER)
-        .setChannelProvider(
-            InstantiatingGrpcChannelProvider.newBuilder().setEndpoint(this.hostPort).build())
-        .build();
+    FirestoreOptions.Builder optionsBuilder =
+        FirestoreOptions.getDefaultInstance().toBuilder()
+            .setCredentialsProvider(this.credentialsProvider)
+            .setProjectId(this.projectId)
+            .setDatabaseId(databaseId)
+            .setHeaderProvider(USER_AGENT_HEADER_PROVIDER)
+            .setChannelProvider(
+                InstantiatingGrpcChannelProvider.newBuilder().setEndpoint(this.hostPort).build());
+    // Only set universeDomain when explicitly configured; leaving it unset on default setups
+    // avoids GAX rejecting GdchCredentials once upstream FirestoreOptions forwards universeDomain.
+    if (this.configuredUniverseDomain != null) {
+      optionsBuilder.setUniverseDomain(this.configuredUniverseDomain);
+    }
+    return optionsBuilder.build();
   }
 
   /**
