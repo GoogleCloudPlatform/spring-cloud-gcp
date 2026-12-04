@@ -171,7 +171,8 @@ class GcpFirestoreAutoConfigurationTests {
 
   @Test
   void testReactiveStubRejectsMismatchedCredentialsUniverseDomain() throws Exception {
-    Credentials mismatchedCredentials = Mockito.mock(Credentials.class);
+    Credentials mismatchedCredentials =
+        Mockito.mock(Credentials.class, Mockito.withSettings().withoutAnnotations());
     Mockito.when(mismatchedCredentials.getUniverseDomain()).thenReturn("custom.example.com");
 
     assertThatThrownBy(
