@@ -289,7 +289,7 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
     }
 
     String endpoint = getPullEndpoint(subscriptionName);
-    if (endpoint != null) {
+    if (StringUtils.hasText(endpoint)) {
       subscriberBuilder.setEndpoint(endpoint);
     }
 
@@ -320,7 +320,7 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
     }
 
     String universeDomain = getUniverseDomain(subscriptionName);
-    if (universeDomain != null) {
+    if (StringUtils.hasText(universeDomain)) {
       subscriberBuilder.setUniverseDomain(universeDomain);
     }
 
@@ -373,17 +373,17 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
         buildStubSettingsWithoutConfigurations();
 
     String endpoint =
-        this.pullEndpoint != null
+        StringUtils.hasText(this.pullEndpoint)
             ? this.pullEndpoint
             : this.pubSubConfiguration.getSubscriber().getPullEndpoint();
-    if (endpoint != null) {
+    if (StringUtils.hasText(endpoint)) {
       subscriberStubSettings.setEndpoint(endpoint);
     }
 
     // Propagate configured universe domain (explicit override or resolved Pub/Sub property) so
     // pull stubs do not fall back to googleapis.com.
     String universeDomain =
-        this.universeDomain != null
+        StringUtils.hasText(this.universeDomain)
             ? this.universeDomain
             : this.pubSubConfiguration.resolveUniverseDomain();
     if (StringUtils.hasText(universeDomain)) {
@@ -420,7 +420,7 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
         buildStubSettingsWithoutConfigurations();
 
     String endpoint = getPullEndpoint(subscriptionName);
-    if (endpoint != null) {
+    if (StringUtils.hasText(endpoint)) {
       subscriberStubSettings.setEndpoint(endpoint);
     }
 
@@ -592,7 +592,8 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
   }
 
   String getPullEndpoint(String subscriptionName) {
-    if (this.pullEndpoint != null) {
+    // Treat blank factory overrides as unset so configured properties still apply.
+    if (StringUtils.hasText(this.pullEndpoint)) {
       return this.pullEndpoint;
     }
     return this.pubSubConfiguration.computePullEndpoint(subscriptionName, projectId);
@@ -606,7 +607,8 @@ public class DefaultSubscriberFactory implements SubscriberFactory {
   }
 
   String getUniverseDomain(String subscriptionName) {
-    if (this.universeDomain != null) {
+    // Treat blank factory overrides as unset so configured properties still apply.
+    if (StringUtils.hasText(this.universeDomain)) {
       return this.universeDomain;
     }
     return this.pubSubConfiguration.computeSubscriberUniverseDomain(subscriptionName, projectId);
