@@ -1513,6 +1513,28 @@ class GcpPubSubAutoConfigurationTests {
   }
 
   @Test
+  void perSubscriptionUniverseDomainPropagatedToSharedClients() {
+    contextRunner
+        .withPropertyValues(
+            "spring.cloud.gcp.pubsub.subscription.my-sub.universe-domain=sub.example.com")
+        .run(
+            ctx -> {
+              TopicAdminSettings topicAdminSettings = ctx.getBean(TopicAdminSettings.class);
+              assertThat(topicAdminSettings.getUniverseDomain()).isEqualTo("sub.example.com");
+
+              SubscriptionAdminClient subscriptionAdminClient =
+                  ctx.getBean(SubscriptionAdminClient.class);
+              assertThat(subscriptionAdminClient.getSettings().getUniverseDomain())
+                  .isEqualTo("sub.example.com");
+
+              CachingPublisherFactory publisherFactory =
+                  ctx.getBean("defaultPublisherFactory", CachingPublisherFactory.class);
+              assertThat(publisherFactory)
+                  .hasFieldOrPropertyWithValue("delegate.universeDomain", "sub.example.com");
+            });
+  }
+
+  @Test
   void conflictingUniverseDomainsFailAdminClients() {
     contextRunner
         .withPropertyValues(

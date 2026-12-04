@@ -49,6 +49,8 @@ import com.google.pubsub.v1.PullRequest;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.commons.lang3.reflect.FieldUtils;
@@ -933,5 +935,69 @@ class DefaultSubscriberFactoryTests {
     SubscriberStubSettings globalStub = factory.buildGlobalSubscriberStubSettings();
     assertThat(globalStub.getUniverseDomain()).isEqualTo("global.example.com");
     assertThat(globalStub.getEndpoint()).isEqualTo("pubsub.global.example.com:443");
+  }
+
+  @Test
+  void buildSubscriberStubSettingsFallsBackToPublisherUniverseDomain() throws IOException {
+    PubSubConfiguration config = new PubSubConfiguration();
+    config.getPublisher().setUniverseDomain("pub.example.com");
+    config.initialize("angeldust");
+
+    DefaultSubscriberFactory factory = new DefaultSubscriberFactory(() -> "angeldust", config);
+    factory.setCredentialsProvider(NoCredentialsProvider.create());
+
+    SubscriberStubSettings healthCheckStub =
+        factory.buildSubscriberStubSettings("spring-cloud-gcp-healthcheck-123");
+    assertThat(healthCheckStub.getUniverseDomain()).isEqualTo("pub.example.com");
+    assertThat(healthCheckStub.getEndpoint()).isEqualTo("pubsub.pub.example.com:443");
+
+    SubscriberStubSettings globalStub = factory.buildGlobalSubscriberStubSettings();
+    assertThat(globalStub.getUniverseDomain()).isEqualTo("pub.example.com");
+    assertThat(globalStub.getEndpoint()).isEqualTo("pubsub.pub.example.com:443");
+  }
+
+  @Test
+  void buildSubscriberStubSettingsFallsBackToSinglePerSubscriptionUniverseDomain()
+      throws IOException {
+    PubSubConfiguration config = new PubSubConfiguration();
+    PubSubConfiguration.Subscriber selective = new PubSubConfiguration.Subscriber();
+    selective.setUniverseDomain("selective.example.com");
+    config.setSubscription(Collections.singletonMap("custom-sub", selective));
+    config.initialize("angeldust");
+
+    DefaultSubscriberFactory factory = new DefaultSubscriberFactory(() -> "angeldust", config);
+    factory.setCredentialsProvider(NoCredentialsProvider.create());
+
+    SubscriberStubSettings healthCheckStub =
+        factory.buildSubscriberStubSettings("spring-cloud-gcp-healthcheck-123");
+    assertThat(healthCheckStub.getUniverseDomain()).isEqualTo("selective.example.com");
+    assertThat(healthCheckStub.getEndpoint()).isEqualTo("pubsub.selective.example.com:443");
+  }
+
+  @Test
+  void buildSubscriberStubSettingsFailsClosedOnConflictingPerSubscriptionUniverseDomains()
+      throws IOException {
+    PubSubConfiguration config = new PubSubConfiguration();
+    PubSubConfiguration.Subscriber subA = new PubSubConfiguration.Subscriber();
+    subA.setUniverseDomain("a.example.com");
+    PubSubConfiguration.Subscriber subB = new PubSubConfiguration.Subscriber();
+    subB.setUniverseDomain("b.example.com");
+    Map<String, PubSubConfiguration.Subscriber> subs = new HashMap<>();
+    subs.put("sub-a", subA);
+    subs.put("sub-b", subB);
+    config.setSubscription(subs);
+    config.initialize("angeldust");
+
+    DefaultSubscriberFactory factory = new DefaultSubscriberFactory(() -> "angeldust", config);
+    factory.setCredentialsProvider(NoCredentialsProvider.create());
+
+    assertThat(factory.buildSubscriberStubSettings("sub-a").getUniverseDomain())
+        .isEqualTo("a.example.com");
+    assertThat(factory.buildSubscriberStubSettings("sub-b").getUniverseDomain())
+        .isEqualTo("b.example.com");
+    Assertions.assertThatThrownBy(
+            () -> factory.buildSubscriberStubSettings("spring-cloud-gcp-healthcheck-123"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("Conflicting per-subscription universe domains");
   }
 }
