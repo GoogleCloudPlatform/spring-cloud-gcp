@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.StringJoiner;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.springframework.data.domain.Pageable;
@@ -65,6 +66,11 @@ public final class SpannerStatementQueryExecutor {
   private static final String AND = " AND ";
 
   private static final String LOWER_LHS = "LOWER(";
+
+  // Restricts unmapped sort identifiers (e.g. custom @Query aliases) to simple SQL identifiers so
+  // expressions, subqueries, and punctuation cannot be injected into ORDER BY clauses.
+  private static final Pattern SAFE_SQL_IDENTIFIER_PATTERN =
+      Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
 
   private SpannerStatementQueryExecutor() {}
 
@@ -182,6 +188,34 @@ public final class SpannerStatementQueryExecutor {
       String sql,
       SpannerMappingContext mappingContext,
       boolean fetchInterleaved) {
+    return applySortingPagingQueryOptions(
+        entityClass, options, sql, mappingContext, fetchInterleaved, true);
+  }
+
+  /**
+   * Apply paging and sorting options to a query string.
+   *
+   * @param entityClass the domain type whose table is being queried.
+   * @param options query options containing the sorting and paging options
+   * @param sql the sql that will be wrapped with sorting and paging options.
+   * @param mappingContext a mapping context to convert between Cloud Spanner column names and
+   *     underlying property names.
+   * @param fetchInterleaved when {@code true} additional subqueries will be added to fetch
+   *     eager-Interleaved lists with a single query.
+   * @param allowUnmappedSortIdentifiers when {@code true}, sort properties that do not match an
+   *     entity property or column are permitted if they are simple SQL identifiers (for custom
+   *     {@code @Query} aliases); when {@code false}, only mapped entity properties and columns are
+   *     allowed.
+   * @param <T> the domain type.
+   * @return the final SQL string with paging and sorting applied.
+   */
+  public static <T> String applySortingPagingQueryOptions(
+      Class<T> entityClass,
+      SpannerPageableQueryOptions options,
+      String sql,
+      SpannerMappingContext mappingContext,
+      boolean fetchInterleaved,
+      boolean allowUnmappedSortIdentifiers) {
     // Cloud Spanner does not preserve the order of derived tables so we must not wrap the
     // derived table
     // in SELECT * FROM () if there is no overriding pageable param.
@@ -208,7 +242,8 @@ public final class SpannerStatementQueryExecutor {
                 .append(")")
                 .append(alias)
                 .append(buildWhere(persistentEntity)),
-            persistentEntity);
+            persistentEntity,
+            allowUnmappedSortIdentifiers);
     if (options.getLimit() != null) {
       sb.append(LIMIT).append(options.getLimit());
     }
@@ -553,10 +588,12 @@ public final class SpannerStatementQueryExecutor {
     buildSelect(persistentEntity, tree, stringBuilder, spannerMappingContext);
     buildFrom(persistentEntity, stringBuilder);
     buildWhere(tree, persistentEntity, tags, stringBuilder);
+    // Derived queries select only entity columns, so restrict ORDER BY to mapped entity fields.
     applySort(
         params.getSort().isSorted() ? params.getSort() : tree.getSort(),
         stringBuilder,
-        persistentEntity);
+        persistentEntity,
+        false);
     buildLimit(tree, stringBuilder, params.getPageable());
 
     String selectSql = stringBuilder.toString();
@@ -592,8 +629,37 @@ public final class SpannerStatementQueryExecutor {
     stringBuilder.append("FROM ").append(persistentEntity.tableName()).append(" ");
   }
 
+  /**
+   * Appends an {@code ORDER BY} clause for the given {@link Sort}, restricting sort properties to
+   * mapped properties or columns of {@code persistentEntity}.
+   *
+   * @param sort the sort specification to apply
+   * @param sql the SQL builder to append to
+   * @param persistentEntity the persistent entity whose mapped properties and columns are allowed
+   * @return the updated SQL builder
+   */
   public static StringBuilder applySort(
       Sort sort, StringBuilder sql, SpannerPersistentEntity<?> persistentEntity) {
+    return applySort(sort, sql, persistentEntity, false);
+  }
+
+  /**
+   * Appends an {@code ORDER BY} clause for the given {@link Sort} after validating each sort
+   * property against {@code persistentEntity} (and, when {@code allowUnmappedIdentifiers} is {@code
+   * true}, against a strict SQL identifier pattern for custom query aliases).
+   *
+   * @param sort the sort specification to apply
+   * @param sql the SQL builder to append to
+   * @param persistentEntity the persistent entity whose mapped properties and columns are allowed
+   * @param allowUnmappedIdentifiers whether simple SQL identifiers not mapped on {@code
+   *     persistentEntity} are permitted (e.g. aliases in custom {@code @Query} statements)
+   * @return the updated SQL builder
+   */
+  public static StringBuilder applySort(
+      Sort sort,
+      StringBuilder sql,
+      SpannerPersistentEntity<?> persistentEntity,
+      boolean allowUnmappedIdentifiers) {
     if (sort == null || sort.isUnsorted()) {
       return sql;
     }
@@ -602,15 +668,61 @@ public final class SpannerStatementQueryExecutor {
     sort.iterator()
         .forEachRemaining(
             o -> {
-              SpannerPersistentProperty property =
-                  persistentEntity.getPersistentProperty(o.getProperty());
               String sortedPropertyName =
-                  (property != null) ? property.getColumnName() : o.getProperty();
+                  resolveSortColumn(o.getProperty(), persistentEntity, allowUnmappedIdentifiers);
               String sortedProperty =
                   o.isIgnoreCase() ? LOWER_LHS + sortedPropertyName + ")" : sortedPropertyName;
               sj.add(sortedProperty + (o.isAscending() ? " ASC" : " DESC"));
             });
     return sql.append(sj);
+  }
+
+  /**
+   * Resolves and validates a {@link Sort.Order} property name before appending it to an {@code
+   * ORDER BY} clause, preventing SQL injection via untrusted sort inputs.
+   *
+   * @param propertyName the requested sort property or column name
+   * @param persistentEntity the entity being queried
+   * @param allowUnmappedIdentifiers whether unmapped simple SQL identifiers are allowed
+   * @return the validated column name or SQL identifier
+   */
+  private static String resolveSortColumn(
+      String propertyName,
+      SpannerPersistentEntity<?> persistentEntity,
+      boolean allowUnmappedIdentifiers) {
+    if (!StringUtils.hasText(propertyName)) {
+      throw new IllegalArgumentException("Sort property must not be null or blank.");
+    }
+    if (persistentEntity != null) {
+      SpannerPersistentProperty property = persistentEntity.getPersistentProperty(propertyName);
+      // Resolve mapped non-embedded, non-interleaved Java properties to their Spanner column name.
+      if (property != null && !property.isEmbedded() && !property.isInterleaved()) {
+        return property.getColumnName();
+      }
+      // Also allow explicit Spanner column names belonging to the entity (including embedded keys).
+      if (persistentEntity.columns().contains(propertyName)) {
+        return propertyName;
+      }
+    }
+    // For custom @Query methods, allow simple SQL identifiers (e.g. projected column aliases) while
+    // rejecting arbitrary SQL expressions, subqueries, and punctuation.
+    if (allowUnmappedIdentifiers && SAFE_SQL_IDENTIFIER_PATTERN.matcher(propertyName).matches()) {
+      return propertyName;
+    }
+    if (allowUnmappedIdentifiers) {
+      throw new IllegalArgumentException(
+          "Invalid sort property '"
+              + propertyName
+              + "': must be a mapped entity property/column or a simple SQL identifier.");
+    }
+    String entityName =
+        (persistentEntity != null) ? persistentEntity.getType().getSimpleName() : "unknown";
+    throw new IllegalArgumentException(
+        "Invalid sort property '"
+            + propertyName
+            + "' for entity "
+            + entityName
+            + ": must match a mapped property or column.");
   }
 
   private static void buildWhere(

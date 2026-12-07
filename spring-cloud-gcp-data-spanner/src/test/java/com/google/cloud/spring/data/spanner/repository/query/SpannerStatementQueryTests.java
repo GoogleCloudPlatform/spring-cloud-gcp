@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -29,12 +30,14 @@ import static org.mockito.Mockito.when;
 import com.google.cloud.spanner.Statement;
 import com.google.cloud.spanner.Struct;
 import com.google.cloud.spanner.Value;
+import com.google.cloud.spring.data.spanner.core.SpannerPageableQueryOptions;
 import com.google.cloud.spring.data.spanner.core.SpannerTemplate;
 import com.google.cloud.spring.data.spanner.core.convert.SpannerEntityProcessor;
 import com.google.cloud.spring.data.spanner.core.convert.SpannerWriteConverter;
 import com.google.cloud.spring.data.spanner.core.mapping.Column;
 import com.google.cloud.spring.data.spanner.core.mapping.PrimaryKey;
 import com.google.cloud.spring.data.spanner.core.mapping.SpannerMappingContext;
+import com.google.cloud.spring.data.spanner.core.mapping.SpannerPersistentEntity;
 import com.google.cloud.spring.data.spanner.core.mapping.Table;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
@@ -524,6 +527,128 @@ class SpannerStatementQueryTests {
     assertThatThrownBy(() -> this.partTreeSpannerQuery.execute(EMPTY_PARAMETERS))
         .isInstanceOf(UnsupportedOperationException.class)
         .hasMessage("The statement type: BETWEEN (2): [IsBetween, " + "Between] is not supported.");
+  }
+
+  @Test
+  void partTreeRejectsSqlInjectionInSortTest() throws NoSuchMethodException {
+    Object[] params =
+        new Object[] {
+          8.88, Sort.by(Order.asc("(CASE WHEN (SELECT 1)=1 THEN action ELSE id END)"))
+        };
+    Method method = QueryHolder.class.getMethod("repositoryMethod6", Double.class, Sort.class);
+    when(this.queryMethod.getQueryMethod()).thenReturn(method);
+    when(this.queryMethod.getName()).thenReturn("findByPrice");
+    this.partTreeSpannerQuery = spy(createQuery());
+    doReturn(new DefaultParameters(ParametersSource.of(method)))
+        .when(this.queryMethod)
+        .getParameters();
+
+    assertThatThrownBy(() -> this.partTreeSpannerQuery.execute(params))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("Invalid sort property");
+    verify(this.spannerTemplate, never()).query((Class) any(), any(), any());
+  }
+
+  @Test
+  void partTreeRejectsUnmappedSortPropertyTest() throws NoSuchMethodException {
+    Object[] params = new Object[] {8.88, Sort.by(Order.asc("unmapped_column"))};
+    Method method = QueryHolder.class.getMethod("repositoryMethod6", Double.class, Sort.class);
+    when(this.queryMethod.getQueryMethod()).thenReturn(method);
+    when(this.queryMethod.getName()).thenReturn("findByPrice");
+    this.partTreeSpannerQuery = spy(createQuery());
+    doReturn(new DefaultParameters(ParametersSource.of(method)))
+        .when(this.queryMethod)
+        .getParameters();
+
+    assertThatThrownBy(() -> this.partTreeSpannerQuery.execute(params))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("must match a mapped property or column");
+    verify(this.spannerTemplate, never()).query((Class) any(), any(), any());
+  }
+
+  @Test
+  void partTreeAllowsEntityColumnNameInSortTest() throws NoSuchMethodException {
+    Object[] params = new Object[] {8.88, Sort.by(Order.asc("trader_id"), Order.desc("ticker"))};
+    Method method = QueryHolder.class.getMethod("repositoryMethod6", Double.class, Sort.class);
+    when(this.queryMethod.getQueryMethod()).thenReturn(method);
+    when(this.queryMethod.getName()).thenReturn("findByPrice");
+    this.partTreeSpannerQuery = spy(createQuery());
+    doReturn(new DefaultParameters(ParametersSource.of(method)))
+        .when(this.queryMethod)
+        .getParameters();
+    when(this.spannerTemplate.query((Class) any(), any(), any()))
+        .thenAnswer(
+            invocation -> {
+              Statement statement = invocation.getArgument(1);
+              assertThat(statement.getSql()).endsWith("ORDER BY trader_id ASC , ticker DESC");
+              return null;
+            });
+    doReturn(Object.class).when(this.partTreeSpannerQuery).getReturnedSimpleConvertableItemType();
+    doReturn(null).when(this.partTreeSpannerQuery).convertToSimpleReturnType(any(), any());
+
+    this.partTreeSpannerQuery.execute(params);
+    verify(this.spannerTemplate, times(1)).query((Class) any(), any(), any());
+  }
+
+  @Test
+  void applySortValidatesStrictAndCustomIdentifierModesTest() {
+    SpannerPersistentEntity<?> entity =
+        this.spannerMappingContext.getPersistentEntityOrFail(Trade.class);
+
+    assertThat(
+            SpannerStatementQueryExecutor.applySort(
+                    Sort.by(Order.asc("traderId"), Order.desc("ticker")),
+                    new StringBuilder("SELECT * FROM trades"),
+                    entity)
+                .toString())
+        .isEqualTo("SELECT * FROM trades ORDER BY trader_id ASC , ticker DESC");
+
+    assertThat(
+            SpannerStatementQueryExecutor.applySort(
+                    Sort.by(Order.asc("custom_alias")),
+                    new StringBuilder("SELECT * FROM trades"),
+                    entity,
+                    true)
+                .toString())
+        .isEqualTo("SELECT * FROM trades ORDER BY custom_alias ASC");
+
+    assertThatThrownBy(
+            () ->
+                SpannerStatementQueryExecutor.applySort(
+                    Sort.by(Order.asc("custom_alias")),
+                    new StringBuilder("SELECT * FROM trades"),
+                    entity))
+        .isInstanceOf(IllegalArgumentException.class);
+
+    List<String> maliciousInputs =
+        Arrays.asList(
+            "(CASE WHEN (SELECT 1)=1 THEN action ELSE id END)",
+            "id; DROP TABLE trades",
+            "id DESC, price",
+            "trades.id",
+            "`id`",
+            "1",
+            "id -- comment");
+    for (String payload : maliciousInputs) {
+      assertThatThrownBy(
+              () ->
+                  SpannerStatementQueryExecutor.applySort(
+                      Sort.by(Order.asc(payload)),
+                      new StringBuilder("SELECT * FROM trades"),
+                      entity,
+                      true))
+          .isInstanceOf(IllegalArgumentException.class);
+      assertThatThrownBy(
+              () ->
+                  SpannerStatementQueryExecutor.applySortingPagingQueryOptions(
+                      Trade.class,
+                      new SpannerPageableQueryOptions().setSort(Sort.by(Order.asc(payload))),
+                      "SELECT * FROM trades",
+                      this.spannerMappingContext,
+                      false,
+                      false))
+          .isInstanceOf(IllegalArgumentException.class);
+    }
   }
 
   @Table(name = "trades")
