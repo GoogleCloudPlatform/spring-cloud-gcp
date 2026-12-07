@@ -25,7 +25,7 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ secrets.CLOUD_JAVA_BOT_GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.CLOUD_JAVA_BOT_GITHUB_TOKEN }}
           persist-credentials: false
@@ -47,28 +47,32 @@ jobs:
       - name: Get libraries bom version
         id: get_libraries_bom_version
         continue-on-error: false
+        env:
+          FORKED_REPO: ${{ github.event.inputs.forked_repo }}
+          BRANCH_NAME: ${{ github.event.inputs.branch_name }}
         # Fetch updated pom file with the new libraries-bom version.
         # This step differs slightly depending on whether the workflow is triggered for a forked repo.
         run: |
           set -x
           sudo apt-get update
           sudo apt-get install libxml2-utils
-          if [[ ${{ github.event.inputs.forked_repo }} != "none" ]]; then
-            git fetch https://github.com/${{ github.event.inputs.forked_repo }}.git ${{ github.event.inputs.branch_name }}
+          if [[ "$FORKED_REPO" != "none" ]]; then
+            git fetch "https://github.com/${FORKED_REPO}.git" "$BRANCH_NAME"
             git checkout FETCH_HEAD -- spring-cloud-gcp-dependencies/pom.xml
             git checkout FETCH_HEAD -- spring-cloud-generator/pom.xml || true
           else 
-            git fetch origin ${{ github.event.inputs.branch_name }}
-            git checkout origin/${{ github.event.inputs.branch_name }} -- spring-cloud-gcp-dependencies/pom.xml
-            git checkout origin/${{ github.event.inputs.branch_name }} -- spring-cloud-generator/pom.xml || true
+            git fetch origin "$BRANCH_NAME"
+            git checkout "origin/${BRANCH_NAME}" -- spring-cloud-gcp-dependencies/pom.xml
+            git checkout "origin/${BRANCH_NAME}" -- spring-cloud-generator/pom.xml || true
           fi
           echo "LIBRARIES_BOM_VERSION=$(xmllint --xpath "string(//*[local-name()='gcp-libraries-bom.version'])" spring-cloud-gcp-dependencies/pom.xml)" >> $GITHUB_OUTPUT
       - name: Setup Java 17
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: 17
+          distribution: temurin
       - run: bazelisk version
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version: 'stable'
       - name: Install buildozer
@@ -138,6 +142,10 @@ jobs:
           echo "CHANGED_FILES=$CHANGED_FILES" >> $GITHUB_OUTPUT
       - name: Push commit to branch
         if: steps.detect_changes.outputs.CHANGED_FILES > 0
+        env:
+          FORKED_REPO: ${{ github.event.inputs.forked_repo }}
+          BRANCH_NAME: ${{ github.event.inputs.branch_name }}
+          BOT_TOKEN: ${{ secrets.CLOUD_JAVA_BOT_GITHUB_TOKEN }}
         run: |
           set -x
           
@@ -149,22 +157,22 @@ jobs:
           git config --global user.email "cloud-java-bot@google.com"
           
           # push changes to branch
-          if [[ ${{ github.event.inputs.forked_repo }} != "none" ]]; then
-            git fetch https://github.com/${{ github.event.inputs.forked_repo }}.git ${{ github.event.inputs.branch_name }}
+          if [[ "$FORKED_REPO" != "none" ]]; then
+            git fetch "https://github.com/${FORKED_REPO}.git" "$BRANCH_NAME"
             git checkout FETCH_HEAD
             git stash pop
             git add ./spring-cloud-previews
             git commit -m "chore: update starter modules in spring-cloud-previews"
-            git push https://${{ secrets.CLOUD_JAVA_BOT_GITHUB_TOKEN }}@github.com/${{ github.event.inputs.forked_repo }}.git HEAD:${{ github.event.inputs.branch_name }}
+            git push "https://${BOT_TOKEN}@github.com/${FORKED_REPO}.git" "HEAD:${BRANCH_NAME}"
           else
             git remote remove origin
-            git remote add origin https://${{ secrets.CLOUD_JAVA_BOT_GITHUB_TOKEN }}@github.com/GoogleCloudPlatform/spring-cloud-gcp.git
-            git fetch origin ${{ github.event.inputs.branch_name }}
-            git checkout ${{ github.event.inputs.branch_name }}
+            git remote add origin "https://${BOT_TOKEN}@github.com/GoogleCloudPlatform/spring-cloud-gcp.git"
+            git fetch origin "$BRANCH_NAME"
+            git checkout "$BRANCH_NAME"
             git reset --hard
             git stash pop
             git add ./spring-cloud-previews
             git commit -m "chore: update starter modules in spring-cloud-previews"
-            git push -u origin ${{ github.event.inputs.branch_name }}
+            git push -u origin "$BRANCH_NAME"
           fi
 
