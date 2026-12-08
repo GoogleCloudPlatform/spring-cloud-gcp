@@ -612,13 +612,13 @@ class SpannerStatementQueryTests {
                 .toString())
         .isEqualTo("SELECT * FROM trades ORDER BY custom_alias ASC");
 
+    StringBuilder strictSql = new StringBuilder("SELECT * FROM trades");
     assertThatThrownBy(
             () ->
                 SpannerStatementQueryExecutor.applySort(
-                    Sort.by(Order.asc("custom_alias")),
-                    new StringBuilder("SELECT * FROM trades"),
-                    entity))
+                    Sort.by(Order.asc("custom_alias")), strictSql, entity))
         .isInstanceOf(IllegalArgumentException.class);
+    assertThat(strictSql.toString()).isEqualTo("SELECT * FROM trades");
 
     List<String> maliciousInputs =
         Arrays.asList(

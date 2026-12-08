@@ -67,8 +67,11 @@ public final class SpannerStatementQueryExecutor {
 
   private static final String LOWER_LHS = "LOWER(";
 
-  // Restricts unmapped sort identifiers (e.g. custom @Query aliases) to simple SQL identifiers so
-  // expressions, subqueries, and punctuation cannot be injected into ORDER BY clauses.
+  // Matches Cloud Spanner GoogleSQL unquoted identifiers (must start with a letter or '_',
+  // followed by letters, digits, or '_'):
+  // https://docs.cloud.google.com/spanner/docs/reference/standard-sql/lexical#identifiers
+  // Restricts unmapped sort identifiers (e.g. custom @Query aliases) so expressions, subqueries,
+  // and punctuation cannot be injected into ORDER BY clauses.
   private static final Pattern SAFE_SQL_IDENTIFIER_PATTERN =
       Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
 
@@ -663,7 +666,6 @@ public final class SpannerStatementQueryExecutor {
     if (sort == null || sort.isUnsorted()) {
       return sql;
     }
-    sql.append(" ORDER BY ");
     StringJoiner sj = new StringJoiner(" , ");
     sort.iterator()
         .forEachRemaining(
@@ -674,7 +676,8 @@ public final class SpannerStatementQueryExecutor {
                   o.isIgnoreCase() ? LOWER_LHS + sortedPropertyName + ")" : sortedPropertyName;
               sj.add(sortedProperty + (o.isAscending() ? " ASC" : " DESC"));
             });
-    return sql.append(sj);
+    // Append ORDER BY only after every sort order validates so sql is not mutated on error.
+    return sql.append(" ORDER BY ").append(sj);
   }
 
   /**
