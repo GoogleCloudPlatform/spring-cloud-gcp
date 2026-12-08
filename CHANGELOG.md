@@ -14,6 +14,25 @@ refer to the [commit
 history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
+## [6.5.13](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v6.5.12...v6.5.13) (2026-12-08)
+
+
+### Bug Fixes
+
+* **firestore:** only set universeDomain on FirestoreOptions when explicitly configured ([#4735](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4735)) ([#4760](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4760)) ([76ef87a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/76ef87aa5139c41236d13522558faea1f41cbd20))
+* **firestore:** support universe domain and validate credentials on reactive path ([#4726](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4726)) ([#4738](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4738)) ([17f57d3](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/17f57d3288883f4b5851f8b16ac4918a6679f2ab))
+* **firestore:** validate credentials universe domain on sync FirestoreOptions path ([#4734](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4734)) ([#4757](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4757)) ([8aa3a75](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/8aa3a756f40e8188b6c44d5c241c285110650142))
+* **pubsub:** fall back to configured publisher or per-subscription universe domain ([#4749](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4749)) ([#4763](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4763)) ([bfc6939](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/bfc6939f5a7724f1265fb2ff7c395a33a1bb934f))
+* **pubsub:** ignore blank per-subscription universe domain and endpoint overrides ([#4750](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4750)) ([#4769](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4769)) ([9c69d1a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/9c69d1a27a6e682ae6810adb9f0e7fdb771cf4b2))
+* **pubsub:** include monitoring read scope for MetricServiceClient per-module credentials ([#4752](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4752)) ([#4767](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4767)) ([90539d5](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/90539d558ff72720248aab0da6b9cb53ad54f6f6))
+* **pubsub:** propagate configured endpoint to SubscriptionAdminClient ([#4751](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4751)) ([#4765](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4765)) ([ab46dc5](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/ab46dc527400aa6c8b7a95912f9650817cdb4c87))
+* **pubsub:** propagate universe domain to subscriber stub, admin, and health indicator clients ([#4729](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4729)) ([#4754](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4754)) ([fe570e1](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/fe570e16991c3b4f96db0354895ccfa572cfe78a))
+
+
+### Dependencies
+
+* bump com.google.cloud:libraries-bom from 26.91.0 to 26.95.0 ([#4776](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4776)) ([528a0b2](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/528a0b218da1607622695fc669ea8250459d0f2c))
+
 ## [6.5.12](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v6.5.11...v6.5.12) (2026-10-30)
 
 
