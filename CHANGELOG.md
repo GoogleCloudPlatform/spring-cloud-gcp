@@ -15,6 +15,18 @@ history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
 
+## [8.4.0](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.3.2...v8.4.0) (2026-12-08)
+
+
+### Features
+
+* upgrade to Spring Boot 4.2.0 and Spring Cloud 2026.0.0 ([#4641](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4641)) ([af4e424](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/af4e42461546010c4668e9e05434187aedfbbf56))
+
+
+### Bug Fixes
+
+* **spanner:** validate Sort properties before building ORDER BY clause ([#4772](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4772)) ([a67296f](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/a67296f7223339c95913105c24388a322705125b))
+
 ## [8.3.2](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.3.1...v8.3.2) (2026-12-08)
 
 
