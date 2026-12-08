@@ -310,6 +310,121 @@ public class BackupDRSpringAutoConfiguration {
           .fetchDataSourceReferencesForResourceTypeSettings()
           .setRetrySettings(fetchDataSourceReferencesForResourceTypeRetrySettings);
 
+      RetrySettings listAutoProtectionPoliciesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAutoProtectionPoliciesSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listAutoProtectionPoliciesSettings()
+          .setRetrySettings(listAutoProtectionPoliciesRetrySettings);
+
+      RetrySettings getAutoProtectionPolicyRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAutoProtectionPolicySettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getAutoProtectionPolicySettings()
+          .setRetrySettings(getAutoProtectionPolicyRetrySettings);
+
+      RetrySettings getAutoProtectionPolicyBindingRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAutoProtectionPolicyBindingSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getAutoProtectionPolicyBindingSettings()
+          .setRetrySettings(getAutoProtectionPolicyBindingRetrySettings);
+
+      RetrySettings listAutoProtectionPolicyBindingsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAutoProtectionPolicyBindingsSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listAutoProtectionPolicyBindingsSettings()
+          .setRetrySettings(listAutoProtectionPolicyBindingsRetrySettings);
+
+      RetrySettings listAppliedAutoProtectionPoliciesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAppliedAutoProtectionPoliciesSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listAppliedAutoProtectionPoliciesSettings()
+          .setRetrySettings(listAppliedAutoProtectionPoliciesRetrySettings);
+
+      RetrySettings listBindingMatchingResourcesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listBindingMatchingResourcesSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listBindingMatchingResourcesSettings()
+          .setRetrySettings(listBindingMatchingResourcesRetrySettings);
+
+      RetrySettings getRestoreTemplateRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getRestoreTemplateSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .getRestoreTemplateSettings()
+          .setRetrySettings(getRestoreTemplateRetrySettings);
+
+      RetrySettings listRestoreTemplatesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listRestoreTemplatesSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listRestoreTemplatesSettings()
+          .setRetrySettings(listRestoreTemplatesRetrySettings);
+
+      RetrySettings getRestoreTemplateExecutionRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getRestoreTemplateExecutionSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getRestoreTemplateExecutionSettings()
+          .setRetrySettings(getRestoreTemplateExecutionRetrySettings);
+
+      RetrySettings listRestoreTemplateExecutionsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listRestoreTemplateExecutionsSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listRestoreTemplateExecutionsSettings()
+          .setRetrySettings(listRestoreTemplateExecutionsRetrySettings);
+
+      RetrySettings getRestoreVerificationPlanAssociationRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder
+                  .getRestoreVerificationPlanAssociationSettings()
+                  .getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getRestoreVerificationPlanAssociationSettings()
+          .setRetrySettings(getRestoreVerificationPlanAssociationRetrySettings);
+
+      RetrySettings listRestoreVerificationPlanAssociationsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder
+                  .listRestoreVerificationPlanAssociationsSettings()
+                  .getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listRestoreVerificationPlanAssociationsSettings()
+          .setRetrySettings(listRestoreVerificationPlanAssociationsRetrySettings);
+
+      RetrySettings getRestoreVerificationPlanRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getRestoreVerificationPlanSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getRestoreVerificationPlanSettings()
+          .setRetrySettings(getRestoreVerificationPlanRetrySettings);
+
+      RetrySettings listRestoreVerificationPlansRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listRestoreVerificationPlansSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listRestoreVerificationPlansSettings()
+          .setRetrySettings(listRestoreVerificationPlansRetrySettings);
+
       RetrySettings listLocationsRetrySettings =
           RetryUtil.updateRetrySettings(
               clientSettingsBuilder.listLocationsSettings().getRetrySettings(), serviceRetry);
@@ -604,6 +719,214 @@ public class BackupDRSpringAutoConfiguration {
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace(
             "Configured method-level retry settings for fetchDataSourceReferencesForResourceType from properties.");
+      }
+    }
+    Retry listAutoProtectionPoliciesRetry = clientProperties.getListAutoProtectionPoliciesRetry();
+    if (listAutoProtectionPoliciesRetry != null) {
+      RetrySettings listAutoProtectionPoliciesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAutoProtectionPoliciesSettings().getRetrySettings(),
+              listAutoProtectionPoliciesRetry);
+      clientSettingsBuilder
+          .listAutoProtectionPoliciesSettings()
+          .setRetrySettings(listAutoProtectionPoliciesRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listAutoProtectionPolicies from properties.");
+      }
+    }
+    Retry getAutoProtectionPolicyRetry = clientProperties.getGetAutoProtectionPolicyRetry();
+    if (getAutoProtectionPolicyRetry != null) {
+      RetrySettings getAutoProtectionPolicyRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAutoProtectionPolicySettings().getRetrySettings(),
+              getAutoProtectionPolicyRetry);
+      clientSettingsBuilder
+          .getAutoProtectionPolicySettings()
+          .setRetrySettings(getAutoProtectionPolicyRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getAutoProtectionPolicy from properties.");
+      }
+    }
+    Retry getAutoProtectionPolicyBindingRetry =
+        clientProperties.getGetAutoProtectionPolicyBindingRetry();
+    if (getAutoProtectionPolicyBindingRetry != null) {
+      RetrySettings getAutoProtectionPolicyBindingRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAutoProtectionPolicyBindingSettings().getRetrySettings(),
+              getAutoProtectionPolicyBindingRetry);
+      clientSettingsBuilder
+          .getAutoProtectionPolicyBindingSettings()
+          .setRetrySettings(getAutoProtectionPolicyBindingRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getAutoProtectionPolicyBinding from properties.");
+      }
+    }
+    Retry listAutoProtectionPolicyBindingsRetry =
+        clientProperties.getListAutoProtectionPolicyBindingsRetry();
+    if (listAutoProtectionPolicyBindingsRetry != null) {
+      RetrySettings listAutoProtectionPolicyBindingsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAutoProtectionPolicyBindingsSettings().getRetrySettings(),
+              listAutoProtectionPolicyBindingsRetry);
+      clientSettingsBuilder
+          .listAutoProtectionPolicyBindingsSettings()
+          .setRetrySettings(listAutoProtectionPolicyBindingsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listAutoProtectionPolicyBindings from properties.");
+      }
+    }
+    Retry listAppliedAutoProtectionPoliciesRetry =
+        clientProperties.getListAppliedAutoProtectionPoliciesRetry();
+    if (listAppliedAutoProtectionPoliciesRetry != null) {
+      RetrySettings listAppliedAutoProtectionPoliciesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAppliedAutoProtectionPoliciesSettings().getRetrySettings(),
+              listAppliedAutoProtectionPoliciesRetry);
+      clientSettingsBuilder
+          .listAppliedAutoProtectionPoliciesSettings()
+          .setRetrySettings(listAppliedAutoProtectionPoliciesRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listAppliedAutoProtectionPolicies from properties.");
+      }
+    }
+    Retry listBindingMatchingResourcesRetry =
+        clientProperties.getListBindingMatchingResourcesRetry();
+    if (listBindingMatchingResourcesRetry != null) {
+      RetrySettings listBindingMatchingResourcesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listBindingMatchingResourcesSettings().getRetrySettings(),
+              listBindingMatchingResourcesRetry);
+      clientSettingsBuilder
+          .listBindingMatchingResourcesSettings()
+          .setRetrySettings(listBindingMatchingResourcesRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listBindingMatchingResources from properties.");
+      }
+    }
+    Retry getRestoreTemplateRetry = clientProperties.getGetRestoreTemplateRetry();
+    if (getRestoreTemplateRetry != null) {
+      RetrySettings getRestoreTemplateRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getRestoreTemplateSettings().getRetrySettings(),
+              getRestoreTemplateRetry);
+      clientSettingsBuilder
+          .getRestoreTemplateSettings()
+          .setRetrySettings(getRestoreTemplateRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getRestoreTemplate from properties.");
+      }
+    }
+    Retry listRestoreTemplatesRetry = clientProperties.getListRestoreTemplatesRetry();
+    if (listRestoreTemplatesRetry != null) {
+      RetrySettings listRestoreTemplatesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listRestoreTemplatesSettings().getRetrySettings(),
+              listRestoreTemplatesRetry);
+      clientSettingsBuilder
+          .listRestoreTemplatesSettings()
+          .setRetrySettings(listRestoreTemplatesRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listRestoreTemplates from properties.");
+      }
+    }
+    Retry getRestoreTemplateExecutionRetry = clientProperties.getGetRestoreTemplateExecutionRetry();
+    if (getRestoreTemplateExecutionRetry != null) {
+      RetrySettings getRestoreTemplateExecutionRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getRestoreTemplateExecutionSettings().getRetrySettings(),
+              getRestoreTemplateExecutionRetry);
+      clientSettingsBuilder
+          .getRestoreTemplateExecutionSettings()
+          .setRetrySettings(getRestoreTemplateExecutionRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getRestoreTemplateExecution from properties.");
+      }
+    }
+    Retry listRestoreTemplateExecutionsRetry =
+        clientProperties.getListRestoreTemplateExecutionsRetry();
+    if (listRestoreTemplateExecutionsRetry != null) {
+      RetrySettings listRestoreTemplateExecutionsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listRestoreTemplateExecutionsSettings().getRetrySettings(),
+              listRestoreTemplateExecutionsRetry);
+      clientSettingsBuilder
+          .listRestoreTemplateExecutionsSettings()
+          .setRetrySettings(listRestoreTemplateExecutionsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listRestoreTemplateExecutions from properties.");
+      }
+    }
+    Retry getRestoreVerificationPlanAssociationRetry =
+        clientProperties.getGetRestoreVerificationPlanAssociationRetry();
+    if (getRestoreVerificationPlanAssociationRetry != null) {
+      RetrySettings getRestoreVerificationPlanAssociationRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder
+                  .getRestoreVerificationPlanAssociationSettings()
+                  .getRetrySettings(),
+              getRestoreVerificationPlanAssociationRetry);
+      clientSettingsBuilder
+          .getRestoreVerificationPlanAssociationSettings()
+          .setRetrySettings(getRestoreVerificationPlanAssociationRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getRestoreVerificationPlanAssociation from properties.");
+      }
+    }
+    Retry listRestoreVerificationPlanAssociationsRetry =
+        clientProperties.getListRestoreVerificationPlanAssociationsRetry();
+    if (listRestoreVerificationPlanAssociationsRetry != null) {
+      RetrySettings listRestoreVerificationPlanAssociationsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder
+                  .listRestoreVerificationPlanAssociationsSettings()
+                  .getRetrySettings(),
+              listRestoreVerificationPlanAssociationsRetry);
+      clientSettingsBuilder
+          .listRestoreVerificationPlanAssociationsSettings()
+          .setRetrySettings(listRestoreVerificationPlanAssociationsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listRestoreVerificationPlanAssociations from properties.");
+      }
+    }
+    Retry getRestoreVerificationPlanRetry = clientProperties.getGetRestoreVerificationPlanRetry();
+    if (getRestoreVerificationPlanRetry != null) {
+      RetrySettings getRestoreVerificationPlanRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getRestoreVerificationPlanSettings().getRetrySettings(),
+              getRestoreVerificationPlanRetry);
+      clientSettingsBuilder
+          .getRestoreVerificationPlanSettings()
+          .setRetrySettings(getRestoreVerificationPlanRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getRestoreVerificationPlan from properties.");
+      }
+    }
+    Retry listRestoreVerificationPlansRetry =
+        clientProperties.getListRestoreVerificationPlansRetry();
+    if (listRestoreVerificationPlansRetry != null) {
+      RetrySettings listRestoreVerificationPlansRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listRestoreVerificationPlansSettings().getRetrySettings(),
+              listRestoreVerificationPlansRetry);
+      clientSettingsBuilder
+          .listRestoreVerificationPlansSettings()
+          .setRetrySettings(listRestoreVerificationPlansRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listRestoreVerificationPlans from properties.");
       }
     }
     Retry listLocationsRetry = clientProperties.getListLocationsRetry();

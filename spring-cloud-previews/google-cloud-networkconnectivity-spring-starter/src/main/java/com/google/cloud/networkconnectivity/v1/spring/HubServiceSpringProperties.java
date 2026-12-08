@@ -103,6 +103,16 @@ public class HubServiceSpringProperties implements CredentialsSupplier {
    */
   @NestedConfigurationProperty private Retry listGroupsRetry;
   /**
+   * Allow override of retry settings at method-level for getGatewayAdvertisedRoute. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getGatewayAdvertisedRouteRetry;
+  /**
+   * Allow override of retry settings at method-level for listGatewayAdvertisedRoutes. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listGatewayAdvertisedRoutesRetry;
+  /**
    * Allow override of retry settings at method-level for listLocations. If defined, this takes
    * precedence over service-level retry configurations for that RPC method.
    */
@@ -259,6 +269,22 @@ public class HubServiceSpringProperties implements CredentialsSupplier {
 
   public void setListGroupsRetry(Retry listGroupsRetry) {
     this.listGroupsRetry = listGroupsRetry;
+  }
+
+  public Retry getGetGatewayAdvertisedRouteRetry() {
+    return this.getGatewayAdvertisedRouteRetry;
+  }
+
+  public void setGetGatewayAdvertisedRouteRetry(Retry getGatewayAdvertisedRouteRetry) {
+    this.getGatewayAdvertisedRouteRetry = getGatewayAdvertisedRouteRetry;
+  }
+
+  public Retry getListGatewayAdvertisedRoutesRetry() {
+    return this.listGatewayAdvertisedRoutesRetry;
+  }
+
+  public void setListGatewayAdvertisedRoutesRetry(Retry listGatewayAdvertisedRoutesRetry) {
+    this.listGatewayAdvertisedRoutesRetry = listGatewayAdvertisedRoutesRetry;
   }
 
   public Retry getListLocationsRetry() {

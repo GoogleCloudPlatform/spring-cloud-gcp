@@ -218,6 +218,22 @@ public class HubServiceSpringAutoConfiguration {
               clientSettingsBuilder.listGroupsSettings().getRetrySettings(), serviceRetry);
       clientSettingsBuilder.listGroupsSettings().setRetrySettings(listGroupsRetrySettings);
 
+      RetrySettings getGatewayAdvertisedRouteRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getGatewayAdvertisedRouteSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getGatewayAdvertisedRouteSettings()
+          .setRetrySettings(getGatewayAdvertisedRouteRetrySettings);
+
+      RetrySettings listGatewayAdvertisedRoutesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listGatewayAdvertisedRoutesSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listGatewayAdvertisedRoutesSettings()
+          .setRetrySettings(listGatewayAdvertisedRoutesRetrySettings);
+
       RetrySettings listLocationsRetrySettings =
           RetryUtil.updateRetrySettings(
               clientSettingsBuilder.listLocationsSettings().getRetrySettings(), serviceRetry);
@@ -371,6 +387,34 @@ public class HubServiceSpringAutoConfiguration {
       clientSettingsBuilder.listGroupsSettings().setRetrySettings(listGroupsRetrySettings);
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured method-level retry settings for listGroups from properties.");
+      }
+    }
+    Retry getGatewayAdvertisedRouteRetry = clientProperties.getGetGatewayAdvertisedRouteRetry();
+    if (getGatewayAdvertisedRouteRetry != null) {
+      RetrySettings getGatewayAdvertisedRouteRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getGatewayAdvertisedRouteSettings().getRetrySettings(),
+              getGatewayAdvertisedRouteRetry);
+      clientSettingsBuilder
+          .getGatewayAdvertisedRouteSettings()
+          .setRetrySettings(getGatewayAdvertisedRouteRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getGatewayAdvertisedRoute from properties.");
+      }
+    }
+    Retry listGatewayAdvertisedRoutesRetry = clientProperties.getListGatewayAdvertisedRoutesRetry();
+    if (listGatewayAdvertisedRoutesRetry != null) {
+      RetrySettings listGatewayAdvertisedRoutesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listGatewayAdvertisedRoutesSettings().getRetrySettings(),
+              listGatewayAdvertisedRoutesRetry);
+      clientSettingsBuilder
+          .listGatewayAdvertisedRoutesSettings()
+          .setRetrySettings(listGatewayAdvertisedRoutesRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listGatewayAdvertisedRoutes from properties.");
       }
     }
     Retry listLocationsRetry = clientProperties.getListLocationsRetry();

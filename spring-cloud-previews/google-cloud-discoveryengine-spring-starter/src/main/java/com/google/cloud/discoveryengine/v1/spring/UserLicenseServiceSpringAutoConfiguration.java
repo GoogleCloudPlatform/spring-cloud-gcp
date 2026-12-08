@@ -176,6 +176,14 @@ public class UserLicenseServiceSpringAutoConfiguration {
           .listUserLicensesSettings()
           .setRetrySettings(listUserLicensesRetrySettings);
 
+      RetrySettings listLicenseConfigsUsageStatsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listLicenseConfigsUsageStatsSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listLicenseConfigsUsageStatsSettings()
+          .setRetrySettings(listLicenseConfigsUsageStatsRetrySettings);
+
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured service-level retry settings from properties.");
       }
@@ -192,6 +200,21 @@ public class UserLicenseServiceSpringAutoConfiguration {
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace(
             "Configured method-level retry settings for listUserLicenses from properties.");
+      }
+    }
+    Retry listLicenseConfigsUsageStatsRetry =
+        clientProperties.getListLicenseConfigsUsageStatsRetry();
+    if (listLicenseConfigsUsageStatsRetry != null) {
+      RetrySettings listLicenseConfigsUsageStatsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listLicenseConfigsUsageStatsSettings().getRetrySettings(),
+              listLicenseConfigsUsageStatsRetry);
+      clientSettingsBuilder
+          .listLicenseConfigsUsageStatsSettings()
+          .setRetrySettings(listLicenseConfigsUsageStatsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listLicenseConfigsUsageStats from properties.");
       }
     }
     return clientSettingsBuilder.build();

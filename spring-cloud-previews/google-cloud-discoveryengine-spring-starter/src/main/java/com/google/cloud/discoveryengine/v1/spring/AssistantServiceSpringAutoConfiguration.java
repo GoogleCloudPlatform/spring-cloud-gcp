@@ -19,6 +19,7 @@ package com.google.cloud.discoveryengine.v1.spring;
 import com.google.api.core.BetaApi;
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.api.gax.core.ExecutorProvider;
+import com.google.api.gax.retrying.RetrySettings;
 import com.google.api.gax.rpc.HeaderProvider;
 import com.google.api.gax.rpc.TransportChannelProvider;
 import com.google.cloud.discoveryengine.v1.AssistantServiceClient;
@@ -26,6 +27,7 @@ import com.google.cloud.discoveryengine.v1.AssistantServiceSettings;
 import com.google.cloud.spring.autoconfigure.core.GcpContextAutoConfiguration;
 import com.google.cloud.spring.core.DefaultCredentialsProvider;
 import com.google.cloud.spring.core.Retry;
+import com.google.cloud.spring.core.util.RetryUtil;
 import java.io.IOException;
 import java.util.Collections;
 import javax.annotation.Generated;
@@ -167,8 +169,99 @@ public class AssistantServiceSpringAutoConfiguration {
     }
     Retry serviceRetry = clientProperties.getRetry();
     if (serviceRetry != null) {
+      RetrySettings createAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.createAssistantSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .createAssistantSettings()
+          .setRetrySettings(createAssistantRetrySettings);
+
+      RetrySettings deleteAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.deleteAssistantSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .deleteAssistantSettings()
+          .setRetrySettings(deleteAssistantRetrySettings);
+
+      RetrySettings updateAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.updateAssistantSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .updateAssistantSettings()
+          .setRetrySettings(updateAssistantRetrySettings);
+
+      RetrySettings getAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAssistantSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder.getAssistantSettings().setRetrySettings(getAssistantRetrySettings);
+
+      RetrySettings listAssistantsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAssistantsSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder.listAssistantsSettings().setRetrySettings(listAssistantsRetrySettings);
+
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured service-level retry settings from properties.");
+      }
+    }
+    Retry createAssistantRetry = clientProperties.getCreateAssistantRetry();
+    if (createAssistantRetry != null) {
+      RetrySettings createAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.createAssistantSettings().getRetrySettings(),
+              createAssistantRetry);
+      clientSettingsBuilder
+          .createAssistantSettings()
+          .setRetrySettings(createAssistantRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for createAssistant from properties.");
+      }
+    }
+    Retry deleteAssistantRetry = clientProperties.getDeleteAssistantRetry();
+    if (deleteAssistantRetry != null) {
+      RetrySettings deleteAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.deleteAssistantSettings().getRetrySettings(),
+              deleteAssistantRetry);
+      clientSettingsBuilder
+          .deleteAssistantSettings()
+          .setRetrySettings(deleteAssistantRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for deleteAssistant from properties.");
+      }
+    }
+    Retry updateAssistantRetry = clientProperties.getUpdateAssistantRetry();
+    if (updateAssistantRetry != null) {
+      RetrySettings updateAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.updateAssistantSettings().getRetrySettings(),
+              updateAssistantRetry);
+      clientSettingsBuilder
+          .updateAssistantSettings()
+          .setRetrySettings(updateAssistantRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for updateAssistant from properties.");
+      }
+    }
+    Retry getAssistantRetry = clientProperties.getGetAssistantRetry();
+    if (getAssistantRetry != null) {
+      RetrySettings getAssistantRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAssistantSettings().getRetrySettings(), getAssistantRetry);
+      clientSettingsBuilder.getAssistantSettings().setRetrySettings(getAssistantRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for getAssistant from properties.");
+      }
+    }
+    Retry listAssistantsRetry = clientProperties.getListAssistantsRetry();
+    if (listAssistantsRetry != null) {
+      RetrySettings listAssistantsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAssistantsSettings().getRetrySettings(),
+              listAssistantsRetry);
+      clientSettingsBuilder.listAssistantsSettings().setRetrySettings(listAssistantsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for listAssistants from properties.");
       }
     }
     return clientSettingsBuilder.build();

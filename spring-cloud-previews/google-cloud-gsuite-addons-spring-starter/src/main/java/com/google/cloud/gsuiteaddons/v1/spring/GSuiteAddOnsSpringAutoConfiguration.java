@@ -229,6 +229,20 @@ public class GSuiteAddOnsSpringAutoConfiguration {
           .getInstallStatusSettings()
           .setRetrySettings(getInstallStatusRetrySettings);
 
+      RetrySettings getChatAppConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getChatAppConfigSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .getChatAppConfigSettings()
+          .setRetrySettings(getChatAppConfigRetrySettings);
+
+      RetrySettings updateChatAppConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.updateChatAppConfigSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .updateChatAppConfigSettings()
+          .setRetrySettings(updateChatAppConfigRetrySettings);
+
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured service-level retry settings from properties.");
       }
@@ -352,6 +366,34 @@ public class GSuiteAddOnsSpringAutoConfiguration {
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace(
             "Configured method-level retry settings for getInstallStatus from properties.");
+      }
+    }
+    Retry getChatAppConfigRetry = clientProperties.getGetChatAppConfigRetry();
+    if (getChatAppConfigRetry != null) {
+      RetrySettings getChatAppConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getChatAppConfigSettings().getRetrySettings(),
+              getChatAppConfigRetry);
+      clientSettingsBuilder
+          .getChatAppConfigSettings()
+          .setRetrySettings(getChatAppConfigRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getChatAppConfig from properties.");
+      }
+    }
+    Retry updateChatAppConfigRetry = clientProperties.getUpdateChatAppConfigRetry();
+    if (updateChatAppConfigRetry != null) {
+      RetrySettings updateChatAppConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.updateChatAppConfigSettings().getRetrySettings(),
+              updateChatAppConfigRetry);
+      clientSettingsBuilder
+          .updateChatAppConfigSettings()
+          .setRetrySettings(updateChatAppConfigRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for updateChatAppConfig from properties.");
       }
     }
     return clientSettingsBuilder.build();

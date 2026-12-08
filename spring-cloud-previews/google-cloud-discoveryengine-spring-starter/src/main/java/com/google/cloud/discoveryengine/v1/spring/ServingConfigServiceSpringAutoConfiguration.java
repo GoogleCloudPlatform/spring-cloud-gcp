@@ -170,6 +170,20 @@ public class ServingConfigServiceSpringAutoConfiguration {
     }
     Retry serviceRetry = clientProperties.getRetry();
     if (serviceRetry != null) {
+      RetrySettings createServingConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.createServingConfigSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .createServingConfigSettings()
+          .setRetrySettings(createServingConfigRetrySettings);
+
+      RetrySettings deleteServingConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.deleteServingConfigSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .deleteServingConfigSettings()
+          .setRetrySettings(deleteServingConfigRetrySettings);
+
       RetrySettings updateServingConfigRetrySettings =
           RetryUtil.updateRetrySettings(
               clientSettingsBuilder.updateServingConfigSettings().getRetrySettings(), serviceRetry);
@@ -177,8 +191,50 @@ public class ServingConfigServiceSpringAutoConfiguration {
           .updateServingConfigSettings()
           .setRetrySettings(updateServingConfigRetrySettings);
 
+      RetrySettings getServingConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getServingConfigSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .getServingConfigSettings()
+          .setRetrySettings(getServingConfigRetrySettings);
+
+      RetrySettings listServingConfigsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listServingConfigsSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .listServingConfigsSettings()
+          .setRetrySettings(listServingConfigsRetrySettings);
+
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured service-level retry settings from properties.");
+      }
+    }
+    Retry createServingConfigRetry = clientProperties.getCreateServingConfigRetry();
+    if (createServingConfigRetry != null) {
+      RetrySettings createServingConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.createServingConfigSettings().getRetrySettings(),
+              createServingConfigRetry);
+      clientSettingsBuilder
+          .createServingConfigSettings()
+          .setRetrySettings(createServingConfigRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for createServingConfig from properties.");
+      }
+    }
+    Retry deleteServingConfigRetry = clientProperties.getDeleteServingConfigRetry();
+    if (deleteServingConfigRetry != null) {
+      RetrySettings deleteServingConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.deleteServingConfigSettings().getRetrySettings(),
+              deleteServingConfigRetry);
+      clientSettingsBuilder
+          .deleteServingConfigSettings()
+          .setRetrySettings(deleteServingConfigRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for deleteServingConfig from properties.");
       }
     }
     Retry updateServingConfigRetry = clientProperties.getUpdateServingConfigRetry();
@@ -193,6 +249,34 @@ public class ServingConfigServiceSpringAutoConfiguration {
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace(
             "Configured method-level retry settings for updateServingConfig from properties.");
+      }
+    }
+    Retry getServingConfigRetry = clientProperties.getGetServingConfigRetry();
+    if (getServingConfigRetry != null) {
+      RetrySettings getServingConfigRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getServingConfigSettings().getRetrySettings(),
+              getServingConfigRetry);
+      clientSettingsBuilder
+          .getServingConfigSettings()
+          .setRetrySettings(getServingConfigRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getServingConfig from properties.");
+      }
+    }
+    Retry listServingConfigsRetry = clientProperties.getListServingConfigsRetry();
+    if (listServingConfigsRetry != null) {
+      RetrySettings listServingConfigsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listServingConfigsSettings().getRetrySettings(),
+              listServingConfigsRetry);
+      clientSettingsBuilder
+          .listServingConfigsSettings()
+          .setRetrySettings(listServingConfigsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listServingConfigs from properties.");
       }
     }
     return clientSettingsBuilder.build();

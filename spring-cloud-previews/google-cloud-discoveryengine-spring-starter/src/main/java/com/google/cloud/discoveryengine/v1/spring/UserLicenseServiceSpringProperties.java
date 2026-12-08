@@ -33,7 +33,10 @@ public class UserLicenseServiceSpringProperties implements CredentialsSupplier {
   /** OAuth2 credentials to authenticate and authorize calls to Google Cloud Client Libraries. */
   @NestedConfigurationProperty
   private final Credentials credentials =
-      new Credentials("https://www.googleapis.com/auth/cloud-platform");
+      new Credentials(
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/discoveryengine.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite");
   /** Quota project to use for billing. */
   private String quotaProjectId;
   /** Universe domain used to configure the client endpoint. */
@@ -49,6 +52,11 @@ public class UserLicenseServiceSpringProperties implements CredentialsSupplier {
    * precedence over service-level retry configurations for that RPC method.
    */
   @NestedConfigurationProperty private Retry listUserLicensesRetry;
+  /**
+   * Allow override of retry settings at method-level for listLicenseConfigsUsageStats. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listLicenseConfigsUsageStatsRetry;
 
   @Override
   public Credentials getCredentials() {
@@ -101,5 +109,13 @@ public class UserLicenseServiceSpringProperties implements CredentialsSupplier {
 
   public void setListUserLicensesRetry(Retry listUserLicensesRetry) {
     this.listUserLicensesRetry = listUserLicensesRetry;
+  }
+
+  public Retry getListLicenseConfigsUsageStatsRetry() {
+    return this.listLicenseConfigsUsageStatsRetry;
+  }
+
+  public void setListLicenseConfigsUsageStatsRetry(Retry listLicenseConfigsUsageStatsRetry) {
+    this.listLicenseConfigsUsageStatsRetry = listLicenseConfigsUsageStatsRetry;
   }
 }

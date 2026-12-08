@@ -1,6 +1,12 @@
 {
   "properties": [
     {
+      "name": "com.google.cloud.aiplatform.v1.agent-anomaly-detection-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud aiplatform/AgentAnomalyDetectionService components.",
+      "defaultValue": true
+    },
+    {
       "name": "com.google.cloud.aiplatform.v1.data-foundry-service.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud aiplatform/DataFoundryService components.",

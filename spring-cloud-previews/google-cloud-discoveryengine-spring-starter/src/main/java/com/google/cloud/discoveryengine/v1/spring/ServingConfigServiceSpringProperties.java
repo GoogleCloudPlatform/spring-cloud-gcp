@@ -33,7 +33,10 @@ public class ServingConfigServiceSpringProperties implements CredentialsSupplier
   /** OAuth2 credentials to authenticate and authorize calls to Google Cloud Client Libraries. */
   @NestedConfigurationProperty
   private final Credentials credentials =
-      new Credentials("https://www.googleapis.com/auth/cloud-platform");
+      new Credentials(
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/discoveryengine.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite");
   /** Quota project to use for billing. */
   private String quotaProjectId;
   /** Universe domain used to configure the client endpoint. */
@@ -45,10 +48,30 @@ public class ServingConfigServiceSpringProperties implements CredentialsSupplier
   /** Allow override of retry settings at service level, applying to all of its RPC methods. */
   @NestedConfigurationProperty private Retry retry;
   /**
+   * Allow override of retry settings at method-level for createServingConfig. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry createServingConfigRetry;
+  /**
+   * Allow override of retry settings at method-level for deleteServingConfig. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry deleteServingConfigRetry;
+  /**
    * Allow override of retry settings at method-level for updateServingConfig. If defined, this
    * takes precedence over service-level retry configurations for that RPC method.
    */
   @NestedConfigurationProperty private Retry updateServingConfigRetry;
+  /**
+   * Allow override of retry settings at method-level for getServingConfig. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getServingConfigRetry;
+  /**
+   * Allow override of retry settings at method-level for listServingConfigs. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listServingConfigsRetry;
 
   @Override
   public Credentials getCredentials() {
@@ -95,11 +118,43 @@ public class ServingConfigServiceSpringProperties implements CredentialsSupplier
     this.retry = retry;
   }
 
+  public Retry getCreateServingConfigRetry() {
+    return this.createServingConfigRetry;
+  }
+
+  public void setCreateServingConfigRetry(Retry createServingConfigRetry) {
+    this.createServingConfigRetry = createServingConfigRetry;
+  }
+
+  public Retry getDeleteServingConfigRetry() {
+    return this.deleteServingConfigRetry;
+  }
+
+  public void setDeleteServingConfigRetry(Retry deleteServingConfigRetry) {
+    this.deleteServingConfigRetry = deleteServingConfigRetry;
+  }
+
   public Retry getUpdateServingConfigRetry() {
     return this.updateServingConfigRetry;
   }
 
   public void setUpdateServingConfigRetry(Retry updateServingConfigRetry) {
     this.updateServingConfigRetry = updateServingConfigRetry;
+  }
+
+  public Retry getGetServingConfigRetry() {
+    return this.getServingConfigRetry;
+  }
+
+  public void setGetServingConfigRetry(Retry getServingConfigRetry) {
+    this.getServingConfigRetry = getServingConfigRetry;
+  }
+
+  public Retry getListServingConfigsRetry() {
+    return this.listServingConfigsRetry;
+  }
+
+  public void setListServingConfigsRetry(Retry listServingConfigsRetry) {
+    this.listServingConfigsRetry = listServingConfigsRetry;
   }
 }

@@ -167,15 +167,50 @@ public class MemorystoreSpringAutoConfiguration {
     }
     Retry serviceRetry = clientProperties.getRetry();
     if (serviceRetry != null) {
+      RetrySettings listAclPoliciesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAclPoliciesSettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .listAclPoliciesSettings()
+          .setRetrySettings(listAclPoliciesRetrySettings);
+
       RetrySettings listInstancesRetrySettings =
           RetryUtil.updateRetrySettings(
               clientSettingsBuilder.listInstancesSettings().getRetrySettings(), serviceRetry);
       clientSettingsBuilder.listInstancesSettings().setRetrySettings(listInstancesRetrySettings);
 
+      RetrySettings getAclPolicyRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAclPolicySettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder.getAclPolicySettings().setRetrySettings(getAclPolicyRetrySettings);
+
       RetrySettings getInstanceRetrySettings =
           RetryUtil.updateRetrySettings(
               clientSettingsBuilder.getInstanceSettings().getRetrySettings(), serviceRetry);
       clientSettingsBuilder.getInstanceSettings().setRetrySettings(getInstanceRetrySettings);
+
+      RetrySettings createAclPolicyRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.createAclPolicySettings().getRetrySettings(), serviceRetry);
+      clientSettingsBuilder
+          .createAclPolicySettings()
+          .setRetrySettings(createAclPolicyRetrySettings);
+
+      RetrySettings getAclPolicyRevisionRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAclPolicyRevisionSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .getAclPolicyRevisionSettings()
+          .setRetrySettings(getAclPolicyRevisionRetrySettings);
+
+      RetrySettings listAclPolicyRevisionsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAclPolicyRevisionsSettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .listAclPolicyRevisionsSettings()
+          .setRetrySettings(listAclPolicyRevisionsRetrySettings);
 
       RetrySettings getCertificateAuthorityRetrySettings =
           RetryUtil.updateRetrySettings(
@@ -258,6 +293,19 @@ public class MemorystoreSpringAutoConfiguration {
         LOGGER.trace("Configured service-level retry settings from properties.");
       }
     }
+    Retry listAclPoliciesRetry = clientProperties.getListAclPoliciesRetry();
+    if (listAclPoliciesRetry != null) {
+      RetrySettings listAclPoliciesRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAclPoliciesSettings().getRetrySettings(),
+              listAclPoliciesRetry);
+      clientSettingsBuilder
+          .listAclPoliciesSettings()
+          .setRetrySettings(listAclPoliciesRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for listAclPolicies from properties.");
+      }
+    }
     Retry listInstancesRetry = clientProperties.getListInstancesRetry();
     if (listInstancesRetry != null) {
       RetrySettings listInstancesRetrySettings =
@@ -268,6 +316,16 @@ public class MemorystoreSpringAutoConfiguration {
         LOGGER.trace("Configured method-level retry settings for listInstances from properties.");
       }
     }
+    Retry getAclPolicyRetry = clientProperties.getGetAclPolicyRetry();
+    if (getAclPolicyRetry != null) {
+      RetrySettings getAclPolicyRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAclPolicySettings().getRetrySettings(), getAclPolicyRetry);
+      clientSettingsBuilder.getAclPolicySettings().setRetrySettings(getAclPolicyRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for getAclPolicy from properties.");
+      }
+    }
     Retry getInstanceRetry = clientProperties.getGetInstanceRetry();
     if (getInstanceRetry != null) {
       RetrySettings getInstanceRetrySettings =
@@ -276,6 +334,47 @@ public class MemorystoreSpringAutoConfiguration {
       clientSettingsBuilder.getInstanceSettings().setRetrySettings(getInstanceRetrySettings);
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured method-level retry settings for getInstance from properties.");
+      }
+    }
+    Retry createAclPolicyRetry = clientProperties.getCreateAclPolicyRetry();
+    if (createAclPolicyRetry != null) {
+      RetrySettings createAclPolicyRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.createAclPolicySettings().getRetrySettings(),
+              createAclPolicyRetry);
+      clientSettingsBuilder
+          .createAclPolicySettings()
+          .setRetrySettings(createAclPolicyRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace("Configured method-level retry settings for createAclPolicy from properties.");
+      }
+    }
+    Retry getAclPolicyRevisionRetry = clientProperties.getGetAclPolicyRevisionRetry();
+    if (getAclPolicyRevisionRetry != null) {
+      RetrySettings getAclPolicyRevisionRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.getAclPolicyRevisionSettings().getRetrySettings(),
+              getAclPolicyRevisionRetry);
+      clientSettingsBuilder
+          .getAclPolicyRevisionSettings()
+          .setRetrySettings(getAclPolicyRevisionRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for getAclPolicyRevision from properties.");
+      }
+    }
+    Retry listAclPolicyRevisionsRetry = clientProperties.getListAclPolicyRevisionsRetry();
+    if (listAclPolicyRevisionsRetry != null) {
+      RetrySettings listAclPolicyRevisionsRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.listAclPolicyRevisionsSettings().getRetrySettings(),
+              listAclPolicyRevisionsRetry);
+      clientSettingsBuilder
+          .listAclPolicyRevisionsSettings()
+          .setRetrySettings(listAclPolicyRevisionsRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for listAclPolicyRevisions from properties.");
       }
     }
     Retry getCertificateAuthorityRetry = clientProperties.getGetCertificateAuthorityRetry();

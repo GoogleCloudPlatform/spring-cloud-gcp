@@ -1,6 +1,12 @@
 {
   "properties": [
     {
+      "name": "com.google.cloud.discoveryengine.v1.acl-config-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud discoveryengine/AclConfigService components.",
+      "defaultValue": true
+    },
+    {
       "name": "com.google.cloud.discoveryengine.v1.assistant-service.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud discoveryengine/AssistantService components.",
@@ -10,6 +16,12 @@
       "name": "com.google.cloud.discoveryengine.v1.cmek-config-service.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud discoveryengine/CmekConfigService components.",
+      "defaultValue": true
+    },
+    {
+      "name": "com.google.cloud.discoveryengine.v1.collection-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud discoveryengine/CollectionService components.",
       "defaultValue": true
     },
     {
@@ -28,6 +40,12 @@
       "name": "com.google.cloud.discoveryengine.v1.conversational-search-service.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud discoveryengine/ConversationalSearchService components.",
+      "defaultValue": true
+    },
+    {
+      "name": "com.google.cloud.discoveryengine.v1.data-connector-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud discoveryengine/DataConnectorService components.",
       "defaultValue": true
     },
     {
@@ -58,6 +76,12 @@
       "name": "com.google.cloud.discoveryengine.v1.identity-mapping-store-service.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud discoveryengine/IdentityMappingStoreService components.",
+      "defaultValue": true
+    },
+    {
+      "name": "com.google.cloud.discoveryengine.v1.license-config-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud discoveryengine/LicenseConfigService components.",
       "defaultValue": true
     },
     {
@@ -124,6 +148,18 @@
       "name": "com.google.cloud.discoveryengine.v1.user-license-service.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud discoveryengine/UserLicenseService components.",
+      "defaultValue": true
+    },
+    {
+      "name": "com.google.cloud.discoveryengine.v1.user-store-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud discoveryengine/UserStoreService components.",
+      "defaultValue": true
+    },
+    {
+      "name": "com.google.cloud.discoveryengine.v1.widget-config-service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Auto-configure Google Cloud discoveryengine/WidgetConfigService components.",
       "defaultValue": true
     }
   ]

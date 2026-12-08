@@ -48,15 +48,40 @@ public class MemorystoreSpringProperties implements CredentialsSupplier {
   /** Allow override of retry settings at service level, applying to all of its RPC methods. */
   @NestedConfigurationProperty private Retry retry;
   /**
+   * Allow override of retry settings at method-level for listAclPolicies. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listAclPoliciesRetry;
+  /**
    * Allow override of retry settings at method-level for listInstances. If defined, this takes
    * precedence over service-level retry configurations for that RPC method.
    */
   @NestedConfigurationProperty private Retry listInstancesRetry;
   /**
+   * Allow override of retry settings at method-level for getAclPolicy. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getAclPolicyRetry;
+  /**
    * Allow override of retry settings at method-level for getInstance. If defined, this takes
    * precedence over service-level retry configurations for that RPC method.
    */
   @NestedConfigurationProperty private Retry getInstanceRetry;
+  /**
+   * Allow override of retry settings at method-level for createAclPolicy. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry createAclPolicyRetry;
+  /**
+   * Allow override of retry settings at method-level for getAclPolicyRevision. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getAclPolicyRevisionRetry;
+  /**
+   * Allow override of retry settings at method-level for listAclPolicyRevisions. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listAclPolicyRevisionsRetry;
   /**
    * Allow override of retry settings at method-level for getCertificateAuthority. If defined, this
    * takes precedence over service-level retry configurations for that RPC method.
@@ -163,6 +188,14 @@ public class MemorystoreSpringProperties implements CredentialsSupplier {
     this.retry = retry;
   }
 
+  public Retry getListAclPoliciesRetry() {
+    return this.listAclPoliciesRetry;
+  }
+
+  public void setListAclPoliciesRetry(Retry listAclPoliciesRetry) {
+    this.listAclPoliciesRetry = listAclPoliciesRetry;
+  }
+
   public Retry getListInstancesRetry() {
     return this.listInstancesRetry;
   }
@@ -171,12 +204,44 @@ public class MemorystoreSpringProperties implements CredentialsSupplier {
     this.listInstancesRetry = listInstancesRetry;
   }
 
+  public Retry getGetAclPolicyRetry() {
+    return this.getAclPolicyRetry;
+  }
+
+  public void setGetAclPolicyRetry(Retry getAclPolicyRetry) {
+    this.getAclPolicyRetry = getAclPolicyRetry;
+  }
+
   public Retry getGetInstanceRetry() {
     return this.getInstanceRetry;
   }
 
   public void setGetInstanceRetry(Retry getInstanceRetry) {
     this.getInstanceRetry = getInstanceRetry;
+  }
+
+  public Retry getCreateAclPolicyRetry() {
+    return this.createAclPolicyRetry;
+  }
+
+  public void setCreateAclPolicyRetry(Retry createAclPolicyRetry) {
+    this.createAclPolicyRetry = createAclPolicyRetry;
+  }
+
+  public Retry getGetAclPolicyRevisionRetry() {
+    return this.getAclPolicyRevisionRetry;
+  }
+
+  public void setGetAclPolicyRevisionRetry(Retry getAclPolicyRevisionRetry) {
+    this.getAclPolicyRevisionRetry = getAclPolicyRevisionRetry;
+  }
+
+  public Retry getListAclPolicyRevisionsRetry() {
+    return this.listAclPolicyRevisionsRetry;
+  }
+
+  public void setListAclPolicyRevisionsRetry(Retry listAclPolicyRevisionsRetry) {
+    this.listAclPolicyRevisionsRetry = listAclPolicyRevisionsRetry;
   }
 
   public Retry getGetCertificateAuthorityRetry() {

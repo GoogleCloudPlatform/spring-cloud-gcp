@@ -33,7 +33,9 @@ public class GSuiteAddOnsSpringProperties implements CredentialsSupplier {
   /** OAuth2 credentials to authenticate and authorize calls to Google Cloud Client Libraries. */
   @NestedConfigurationProperty
   private final Credentials credentials =
-      new Credentials("https://www.googleapis.com/auth/cloud-platform");
+      new Credentials(
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/cloud-platform.read-only");
   /** Quota project to use for billing. */
   private String quotaProjectId;
   /** Universe domain used to configure the client endpoint. */
@@ -89,6 +91,16 @@ public class GSuiteAddOnsSpringProperties implements CredentialsSupplier {
    * precedence over service-level retry configurations for that RPC method.
    */
   @NestedConfigurationProperty private Retry getInstallStatusRetry;
+  /**
+   * Allow override of retry settings at method-level for getChatAppConfig. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getChatAppConfigRetry;
+  /**
+   * Allow override of retry settings at method-level for updateChatAppConfig. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry updateChatAppConfigRetry;
 
   @Override
   public Credentials getCredentials() {
@@ -205,5 +217,21 @@ public class GSuiteAddOnsSpringProperties implements CredentialsSupplier {
 
   public void setGetInstallStatusRetry(Retry getInstallStatusRetry) {
     this.getInstallStatusRetry = getInstallStatusRetry;
+  }
+
+  public Retry getGetChatAppConfigRetry() {
+    return this.getChatAppConfigRetry;
+  }
+
+  public void setGetChatAppConfigRetry(Retry getChatAppConfigRetry) {
+    this.getChatAppConfigRetry = getChatAppConfigRetry;
+  }
+
+  public Retry getUpdateChatAppConfigRetry() {
+    return this.updateChatAppConfigRetry;
+  }
+
+  public void setUpdateChatAppConfigRetry(Retry updateChatAppConfigRetry) {
+    this.updateChatAppConfigRetry = updateChatAppConfigRetry;
   }
 }

@@ -33,7 +33,10 @@ public class SiteSearchEngineServiceSpringProperties implements CredentialsSuppl
   /** OAuth2 credentials to authenticate and authorize calls to Google Cloud Client Libraries. */
   @NestedConfigurationProperty
   private final Credentials credentials =
-      new Credentials("https://www.googleapis.com/auth/cloud-platform");
+      new Credentials(
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/discoveryengine.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite");
   /** Quota project to use for billing. */
   private String quotaProjectId;
   /** Universe domain used to configure the client endpoint. */

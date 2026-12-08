@@ -146,6 +146,76 @@ public class BackupDRSpringProperties implements CredentialsSupplier {
    */
   @NestedConfigurationProperty private Retry fetchDataSourceReferencesForResourceTypeRetry;
   /**
+   * Allow override of retry settings at method-level for listAutoProtectionPolicies. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listAutoProtectionPoliciesRetry;
+  /**
+   * Allow override of retry settings at method-level for getAutoProtectionPolicy. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getAutoProtectionPolicyRetry;
+  /**
+   * Allow override of retry settings at method-level for getAutoProtectionPolicyBinding. If
+   * defined, this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getAutoProtectionPolicyBindingRetry;
+  /**
+   * Allow override of retry settings at method-level for listAutoProtectionPolicyBindings. If
+   * defined, this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listAutoProtectionPolicyBindingsRetry;
+  /**
+   * Allow override of retry settings at method-level for listAppliedAutoProtectionPolicies. If
+   * defined, this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listAppliedAutoProtectionPoliciesRetry;
+  /**
+   * Allow override of retry settings at method-level for listBindingMatchingResources. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listBindingMatchingResourcesRetry;
+  /**
+   * Allow override of retry settings at method-level for getRestoreTemplate. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getRestoreTemplateRetry;
+  /**
+   * Allow override of retry settings at method-level for listRestoreTemplates. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listRestoreTemplatesRetry;
+  /**
+   * Allow override of retry settings at method-level for getRestoreTemplateExecution. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getRestoreTemplateExecutionRetry;
+  /**
+   * Allow override of retry settings at method-level for listRestoreTemplateExecutions. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listRestoreTemplateExecutionsRetry;
+  /**
+   * Allow override of retry settings at method-level for getRestoreVerificationPlanAssociation. If
+   * defined, this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getRestoreVerificationPlanAssociationRetry;
+  /**
+   * Allow override of retry settings at method-level for listRestoreVerificationPlanAssociations.
+   * If defined, this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listRestoreVerificationPlanAssociationsRetry;
+  /**
+   * Allow override of retry settings at method-level for getRestoreVerificationPlan. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getRestoreVerificationPlanRetry;
+  /**
+   * Allow override of retry settings at method-level for listRestoreVerificationPlans. If defined,
+   * this takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listRestoreVerificationPlansRetry;
+  /**
    * Allow override of retry settings at method-level for listLocations. If defined, this takes
    * precedence over service-level retry configurations for that RPC method.
    */
@@ -378,6 +448,123 @@ public class BackupDRSpringProperties implements CredentialsSupplier {
       Retry fetchDataSourceReferencesForResourceTypeRetry) {
     this.fetchDataSourceReferencesForResourceTypeRetry =
         fetchDataSourceReferencesForResourceTypeRetry;
+  }
+
+  public Retry getListAutoProtectionPoliciesRetry() {
+    return this.listAutoProtectionPoliciesRetry;
+  }
+
+  public void setListAutoProtectionPoliciesRetry(Retry listAutoProtectionPoliciesRetry) {
+    this.listAutoProtectionPoliciesRetry = listAutoProtectionPoliciesRetry;
+  }
+
+  public Retry getGetAutoProtectionPolicyRetry() {
+    return this.getAutoProtectionPolicyRetry;
+  }
+
+  public void setGetAutoProtectionPolicyRetry(Retry getAutoProtectionPolicyRetry) {
+    this.getAutoProtectionPolicyRetry = getAutoProtectionPolicyRetry;
+  }
+
+  public Retry getGetAutoProtectionPolicyBindingRetry() {
+    return this.getAutoProtectionPolicyBindingRetry;
+  }
+
+  public void setGetAutoProtectionPolicyBindingRetry(Retry getAutoProtectionPolicyBindingRetry) {
+    this.getAutoProtectionPolicyBindingRetry = getAutoProtectionPolicyBindingRetry;
+  }
+
+  public Retry getListAutoProtectionPolicyBindingsRetry() {
+    return this.listAutoProtectionPolicyBindingsRetry;
+  }
+
+  public void setListAutoProtectionPolicyBindingsRetry(
+      Retry listAutoProtectionPolicyBindingsRetry) {
+    this.listAutoProtectionPolicyBindingsRetry = listAutoProtectionPolicyBindingsRetry;
+  }
+
+  public Retry getListAppliedAutoProtectionPoliciesRetry() {
+    return this.listAppliedAutoProtectionPoliciesRetry;
+  }
+
+  public void setListAppliedAutoProtectionPoliciesRetry(
+      Retry listAppliedAutoProtectionPoliciesRetry) {
+    this.listAppliedAutoProtectionPoliciesRetry = listAppliedAutoProtectionPoliciesRetry;
+  }
+
+  public Retry getListBindingMatchingResourcesRetry() {
+    return this.listBindingMatchingResourcesRetry;
+  }
+
+  public void setListBindingMatchingResourcesRetry(Retry listBindingMatchingResourcesRetry) {
+    this.listBindingMatchingResourcesRetry = listBindingMatchingResourcesRetry;
+  }
+
+  public Retry getGetRestoreTemplateRetry() {
+    return this.getRestoreTemplateRetry;
+  }
+
+  public void setGetRestoreTemplateRetry(Retry getRestoreTemplateRetry) {
+    this.getRestoreTemplateRetry = getRestoreTemplateRetry;
+  }
+
+  public Retry getListRestoreTemplatesRetry() {
+    return this.listRestoreTemplatesRetry;
+  }
+
+  public void setListRestoreTemplatesRetry(Retry listRestoreTemplatesRetry) {
+    this.listRestoreTemplatesRetry = listRestoreTemplatesRetry;
+  }
+
+  public Retry getGetRestoreTemplateExecutionRetry() {
+    return this.getRestoreTemplateExecutionRetry;
+  }
+
+  public void setGetRestoreTemplateExecutionRetry(Retry getRestoreTemplateExecutionRetry) {
+    this.getRestoreTemplateExecutionRetry = getRestoreTemplateExecutionRetry;
+  }
+
+  public Retry getListRestoreTemplateExecutionsRetry() {
+    return this.listRestoreTemplateExecutionsRetry;
+  }
+
+  public void setListRestoreTemplateExecutionsRetry(Retry listRestoreTemplateExecutionsRetry) {
+    this.listRestoreTemplateExecutionsRetry = listRestoreTemplateExecutionsRetry;
+  }
+
+  public Retry getGetRestoreVerificationPlanAssociationRetry() {
+    return this.getRestoreVerificationPlanAssociationRetry;
+  }
+
+  public void setGetRestoreVerificationPlanAssociationRetry(
+      Retry getRestoreVerificationPlanAssociationRetry) {
+    this.getRestoreVerificationPlanAssociationRetry = getRestoreVerificationPlanAssociationRetry;
+  }
+
+  public Retry getListRestoreVerificationPlanAssociationsRetry() {
+    return this.listRestoreVerificationPlanAssociationsRetry;
+  }
+
+  public void setListRestoreVerificationPlanAssociationsRetry(
+      Retry listRestoreVerificationPlanAssociationsRetry) {
+    this.listRestoreVerificationPlanAssociationsRetry =
+        listRestoreVerificationPlanAssociationsRetry;
+  }
+
+  public Retry getGetRestoreVerificationPlanRetry() {
+    return this.getRestoreVerificationPlanRetry;
+  }
+
+  public void setGetRestoreVerificationPlanRetry(Retry getRestoreVerificationPlanRetry) {
+    this.getRestoreVerificationPlanRetry = getRestoreVerificationPlanRetry;
+  }
+
+  public Retry getListRestoreVerificationPlansRetry() {
+    return this.listRestoreVerificationPlansRetry;
+  }
+
+  public void setListRestoreVerificationPlansRetry(Retry listRestoreVerificationPlansRetry) {
+    this.listRestoreVerificationPlansRetry = listRestoreVerificationPlansRetry;
   }
 
   public Retry getListLocationsRetry() {

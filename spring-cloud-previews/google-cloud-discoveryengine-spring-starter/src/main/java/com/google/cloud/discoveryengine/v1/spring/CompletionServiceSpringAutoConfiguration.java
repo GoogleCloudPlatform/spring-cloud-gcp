@@ -174,6 +174,14 @@ public class CompletionServiceSpringAutoConfiguration {
               clientSettingsBuilder.completeQuerySettings().getRetrySettings(), serviceRetry);
       clientSettingsBuilder.completeQuerySettings().setRetrySettings(completeQueryRetrySettings);
 
+      RetrySettings advancedCompleteQueryRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.advancedCompleteQuerySettings().getRetrySettings(),
+              serviceRetry);
+      clientSettingsBuilder
+          .advancedCompleteQuerySettings()
+          .setRetrySettings(advancedCompleteQueryRetrySettings);
+
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured service-level retry settings from properties.");
       }
@@ -186,6 +194,20 @@ public class CompletionServiceSpringAutoConfiguration {
       clientSettingsBuilder.completeQuerySettings().setRetrySettings(completeQueryRetrySettings);
       if (LOGGER.isTraceEnabled()) {
         LOGGER.trace("Configured method-level retry settings for completeQuery from properties.");
+      }
+    }
+    Retry advancedCompleteQueryRetry = clientProperties.getAdvancedCompleteQueryRetry();
+    if (advancedCompleteQueryRetry != null) {
+      RetrySettings advancedCompleteQueryRetrySettings =
+          RetryUtil.updateRetrySettings(
+              clientSettingsBuilder.advancedCompleteQuerySettings().getRetrySettings(),
+              advancedCompleteQueryRetry);
+      clientSettingsBuilder
+          .advancedCompleteQuerySettings()
+          .setRetrySettings(advancedCompleteQueryRetrySettings);
+      if (LOGGER.isTraceEnabled()) {
+        LOGGER.trace(
+            "Configured method-level retry settings for advancedCompleteQuery from properties.");
       }
     }
     return clientSettingsBuilder.build();

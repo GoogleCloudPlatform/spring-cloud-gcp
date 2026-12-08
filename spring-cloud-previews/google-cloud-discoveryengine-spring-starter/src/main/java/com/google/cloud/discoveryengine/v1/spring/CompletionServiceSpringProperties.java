@@ -33,7 +33,12 @@ public class CompletionServiceSpringProperties implements CredentialsSupplier {
   /** OAuth2 credentials to authenticate and authorize calls to Google Cloud Client Libraries. */
   @NestedConfigurationProperty
   private final Credentials credentials =
-      new Credentials("https://www.googleapis.com/auth/cloud-platform");
+      new Credentials(
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/cloud_search.query",
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite");
   /** Quota project to use for billing. */
   private String quotaProjectId;
   /** Universe domain used to configure the client endpoint. */
@@ -49,6 +54,11 @@ public class CompletionServiceSpringProperties implements CredentialsSupplier {
    * precedence over service-level retry configurations for that RPC method.
    */
   @NestedConfigurationProperty private Retry completeQueryRetry;
+  /**
+   * Allow override of retry settings at method-level for advancedCompleteQuery. If defined, this
+   * takes precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry advancedCompleteQueryRetry;
 
   @Override
   public Credentials getCredentials() {
@@ -101,5 +111,13 @@ public class CompletionServiceSpringProperties implements CredentialsSupplier {
 
   public void setCompleteQueryRetry(Retry completeQueryRetry) {
     this.completeQueryRetry = completeQueryRetry;
+  }
+
+  public Retry getAdvancedCompleteQueryRetry() {
+    return this.advancedCompleteQueryRetry;
+  }
+
+  public void setAdvancedCompleteQueryRetry(Retry advancedCompleteQueryRetry) {
+    this.advancedCompleteQueryRetry = advancedCompleteQueryRetry;
   }
 }

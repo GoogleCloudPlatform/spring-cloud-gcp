@@ -33,7 +33,11 @@ public class AssistantServiceSpringProperties implements CredentialsSupplier {
   /** OAuth2 credentials to authenticate and authorize calls to Google Cloud Client Libraries. */
   @NestedConfigurationProperty
   private final Credentials credentials =
-      new Credentials("https://www.googleapis.com/auth/cloud-platform");
+      new Credentials(
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/discoveryengine.assist.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.readwrite",
+          "https://www.googleapis.com/auth/discoveryengine.serving.readwrite");
   /** Quota project to use for billing. */
   private String quotaProjectId;
   /** Universe domain used to configure the client endpoint. */
@@ -44,6 +48,31 @@ public class AssistantServiceSpringProperties implements CredentialsSupplier {
   private boolean useRest = false;
   /** Allow override of retry settings at service level, applying to all of its RPC methods. */
   @NestedConfigurationProperty private Retry retry;
+  /**
+   * Allow override of retry settings at method-level for createAssistant. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry createAssistantRetry;
+  /**
+   * Allow override of retry settings at method-level for deleteAssistant. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry deleteAssistantRetry;
+  /**
+   * Allow override of retry settings at method-level for updateAssistant. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry updateAssistantRetry;
+  /**
+   * Allow override of retry settings at method-level for getAssistant. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry getAssistantRetry;
+  /**
+   * Allow override of retry settings at method-level for listAssistants. If defined, this takes
+   * precedence over service-level retry configurations for that RPC method.
+   */
+  @NestedConfigurationProperty private Retry listAssistantsRetry;
 
   @Override
   public Credentials getCredentials() {
@@ -88,5 +117,45 @@ public class AssistantServiceSpringProperties implements CredentialsSupplier {
 
   public void setRetry(Retry retry) {
     this.retry = retry;
+  }
+
+  public Retry getCreateAssistantRetry() {
+    return this.createAssistantRetry;
+  }
+
+  public void setCreateAssistantRetry(Retry createAssistantRetry) {
+    this.createAssistantRetry = createAssistantRetry;
+  }
+
+  public Retry getDeleteAssistantRetry() {
+    return this.deleteAssistantRetry;
+  }
+
+  public void setDeleteAssistantRetry(Retry deleteAssistantRetry) {
+    this.deleteAssistantRetry = deleteAssistantRetry;
+  }
+
+  public Retry getUpdateAssistantRetry() {
+    return this.updateAssistantRetry;
+  }
+
+  public void setUpdateAssistantRetry(Retry updateAssistantRetry) {
+    this.updateAssistantRetry = updateAssistantRetry;
+  }
+
+  public Retry getGetAssistantRetry() {
+    return this.getAssistantRetry;
+  }
+
+  public void setGetAssistantRetry(Retry getAssistantRetry) {
+    this.getAssistantRetry = getAssistantRetry;
+  }
+
+  public Retry getListAssistantsRetry() {
+    return this.listAssistantsRetry;
+  }
+
+  public void setListAssistantsRetry(Retry listAssistantsRetry) {
+    this.listAssistantsRetry = listAssistantsRetry;
   }
 }
