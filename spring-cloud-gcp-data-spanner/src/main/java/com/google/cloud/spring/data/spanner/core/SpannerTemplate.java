@@ -291,8 +291,9 @@ public class SpannerTemplate implements SpannerOperations, ApplicationEventPubli
     return query(
         entityClass,
         SpannerStatementQueryExecutor.buildStatementFromSqlWithArgs(
+            // queryAll selects only entity columns, so restrict ORDER BY to mapped entity fields.
             SpannerStatementQueryExecutor.applySortingPagingQueryOptions(
-                entityClass, options, sql, this.mappingContext, false),
+                entityClass, options, sql, this.mappingContext, false, false),
             null,
             null,
             null,
