@@ -605,6 +605,14 @@ class SpannerStatementQueryTests {
 
     assertThat(
             SpannerStatementQueryExecutor.applySort(
+                    Sort.by(Order.asc("TRADER_ID"), Order.desc("Ticker")),
+                    new StringBuilder("SELECT * FROM trades"),
+                    entity)
+                .toString())
+        .isEqualTo("SELECT * FROM trades ORDER BY trader_id ASC , ticker DESC");
+
+    assertThat(
+            SpannerStatementQueryExecutor.applySort(
                     Sort.by(Order.asc("custom_alias")),
                     new StringBuilder("SELECT * FROM trades"),
                     entity,

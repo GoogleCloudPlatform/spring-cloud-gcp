@@ -702,9 +702,12 @@ public final class SpannerStatementQueryExecutor {
       if (property != null && !property.isEmbedded() && !property.isInterleaved()) {
         return property.getColumnName();
       }
-      // Also allow explicit Spanner column names belonging to the entity (including embedded keys).
-      if (persistentEntity.columns().contains(propertyName)) {
-        return propertyName;
+      // Match explicit Spanner column names case-insensitively (GoogleSQL column names are
+      // case-insensitive) and return the canonical entity column name.
+      for (String columnName : persistentEntity.columns()) {
+        if (columnName.equalsIgnoreCase(propertyName)) {
+          return columnName;
+        }
       }
     }
     // For custom @Query methods, allow simple SQL identifiers (e.g. projected column aliases) while
