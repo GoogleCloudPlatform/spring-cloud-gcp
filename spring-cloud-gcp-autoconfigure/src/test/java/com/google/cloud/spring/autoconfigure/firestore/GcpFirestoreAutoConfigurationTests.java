@@ -36,11 +36,13 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.TransactionManager;
+import reactor.core.publisher.Flux;
 
 /**
  * Tests for Firestore auto-config.
@@ -173,6 +175,22 @@ class GcpFirestoreAutoConfigurationTests {
   }
 
   @Test
+  void testUnsetUniverseDomainLeavesFirestoreOptionsUniverseDomainNull() throws Exception {
+    GcpFirestoreProperties properties = new GcpFirestoreProperties();
+    properties.setProjectId("test-project");
+
+    GcpFirestoreAutoConfiguration config =
+        new GcpFirestoreAutoConfiguration(
+            properties, () -> "test-project", () -> TestUtils.MOCK_CREDENTIALS, env -> null);
+
+    FirestoreOptions options = config.firestoreOptions();
+    assertThat(options.getUniverseDomain()).isNull();
+    InstantiatingGrpcChannelProvider channelProvider =
+        (InstantiatingGrpcChannelProvider) options.getTransportChannelProvider();
+    assertThat(channelProvider.getEndpoint()).isEqualTo("firestore.googleapis.com:443");
+  }
+
+  @Test
   void testReactiveStubRejectsMismatchedCredentialsUniverseDomain() throws Exception {
     Credentials mismatchedCredentials = Mockito.mock(Credentials.class);
     Mockito.when(mismatchedCredentials.getUniverseDomain()).thenReturn("custom.example.com");
@@ -184,6 +202,28 @@ class GcpFirestoreAutoConfigurationTests {
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("googleapis.com")
         .hasMessageContaining("custom.example.com");
+  }
+
+  @Test
+  void testSyncOnlyStartupRejectsMismatchedCredentialsUniverseDomain() throws Exception {
+    Credentials mismatchedCredentials = Mockito.mock(Credentials.class);
+    Mockito.when(mismatchedCredentials.getUniverseDomain()).thenReturn("custom.example.com");
+
+    new ApplicationContextRunner()
+        .withConfiguration(
+            AutoConfigurations.of(
+                GcpFirestoreAutoConfiguration.class, GcpContextAutoConfiguration.class))
+        .withClassLoader(new FilteredClassLoader(Flux.class))
+        .withBean(CredentialsProvider.class, () -> () -> mismatchedCredentials)
+        .withPropertyValues("spring.cloud.gcp.firestore.project-id=test-project")
+        .run(
+            ctx ->
+                assertThat(ctx)
+                    .hasFailed()
+                    .getFailure()
+                    .hasRootCauseInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("googleapis.com")
+                    .hasMessageContaining("custom.example.com"));
   }
 
   /** Spring Boot config for tests. */

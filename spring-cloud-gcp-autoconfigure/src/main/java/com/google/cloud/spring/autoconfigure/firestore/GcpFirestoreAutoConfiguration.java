@@ -42,6 +42,7 @@ import io.grpc.Metadata;
 import io.grpc.auth.MoreCallCredentials;
 import io.grpc.stub.MetadataUtils;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.function.Function;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -81,6 +82,10 @@ public class GcpFirestoreAutoConfiguration {
 
   private final String universeDomain;
 
+  // Explicit universe domain from property or GOOGLE_CLOUD_UNIVERSE_DOMAIN; null when unset so
+  // FirestoreOptions does not pass "googleapis.com" and break GdchCredentials in GAX.
+  private final String configuredUniverseDomain;
+
   private final String firestoreRootPath;
 
   @Autowired
@@ -112,6 +117,7 @@ public class GcpFirestoreAutoConfiguration {
               : credentialsProvider);
     }
 
+    this.configuredUniverseDomain = gcpFirestoreProperties.getConfiguredUniverseDomain(envProvider);
     this.universeDomain = gcpFirestoreProperties.getResolvedUniverseDomain(envProvider);
     this.hostPort = gcpFirestoreProperties.getResolvedHostPort(envProvider);
     this.firestoreRootPath = gcpFirestoreProperties.getFirestoreRootPath(projectIdProvider);
@@ -120,15 +126,29 @@ public class GcpFirestoreAutoConfiguration {
   @Bean
   @ConditionalOnMissingBean
   public FirestoreOptions firestoreOptions() {
-    return FirestoreOptions.getDefaultInstance().toBuilder()
-        .setCredentialsProvider(this.credentialsProvider)
-        .setProjectId(this.projectId)
-        .setDatabaseId(databaseId)
-        .setUniverseDomain(this.universeDomain)
-        .setHeaderProvider(USER_AGENT_HEADER_PROVIDER)
-        .setChannelProvider(
-            InstantiatingGrpcChannelProvider.newBuilder().setEndpoint(this.hostPort).build())
-        .build();
+    // Validate the credentials' universe domain on the sync path so sync-only apps (without
+    // Reactor) fail closed on universe mismatches, including Compute Engine metadata credentials
+    // that GAX skips during EndpointContext validation.
+    try {
+      validateUniverseDomain(this.credentialsProvider.getCredentials(), this.universeDomain);
+    } catch (IOException ex) {
+      throw new UncheckedIOException(
+          "Failed to validate Firestore credentials universe domain.", ex);
+    }
+    FirestoreOptions.Builder optionsBuilder =
+        FirestoreOptions.getDefaultInstance().toBuilder()
+            .setCredentialsProvider(this.credentialsProvider)
+            .setProjectId(this.projectId)
+            .setDatabaseId(databaseId)
+            .setHeaderProvider(USER_AGENT_HEADER_PROVIDER)
+            .setChannelProvider(
+                InstantiatingGrpcChannelProvider.newBuilder().setEndpoint(this.hostPort).build());
+    // Only set universeDomain when explicitly configured; leaving it unset on default setups
+    // avoids GAX rejecting GdchCredentials once upstream FirestoreOptions forwards universeDomain.
+    if (this.configuredUniverseDomain != null) {
+      optionsBuilder.setUniverseDomain(this.configuredUniverseDomain);
+    }
+    return optionsBuilder.build();
   }
 
   /**

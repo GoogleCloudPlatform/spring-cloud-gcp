@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 /**
  * The default {@link PublisherFactory} implementation.
@@ -226,11 +227,12 @@ public class DefaultPublisherFactory implements PublisherFactory {
       publisherBuilder.setEnableMessageOrdering(this.enableMessageOrdering);
     }
 
-    if (this.endpoint != null) {
+    // Ignore blank values (e.g. from unset placeholders) so client defaults apply cleanly.
+    if (StringUtils.hasText(this.endpoint)) {
       publisherBuilder.setEndpoint(this.endpoint);
     }
 
-    if (this.universeDomain != null) {
+    if (StringUtils.hasText(this.universeDomain)) {
       publisherBuilder.setUniverseDomain(this.universeDomain);
     }
   }
