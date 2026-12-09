@@ -227,12 +227,14 @@ public class SqlSpannerQuery<T> extends AbstractSpannerQuery<T> {
         returnedType == null ? null : this.spannerMappingContext.getPersistentEntity(returnedType);
 
     queryTagValue.sql =
+        // Custom @Query statements may select projected aliases, so allow validated identifiers.
         SpannerStatementQueryExecutor.applySortingPagingQueryOptions(
             this.entityType,
             spannerQueryOptions,
             queryTagValue.sql,
             this.spannerMappingContext,
-            entity != null && entity.hasEagerlyLoadedProperties());
+            entity != null && entity.hasEagerlyLoadedProperties(),
+            true);
 
     Statement statement = buildStatementFromQueryAndTags(queryTagValue);
 
