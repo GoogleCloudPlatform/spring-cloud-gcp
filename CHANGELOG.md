@@ -14,6 +14,16 @@ refer to the [commit
 history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
+## [3.9.21](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v3.9.20...v3.9.21) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** temporarily override org.postgresql:postgresql to 42.7.15 ([#4731](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4731)) ([#4795](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4795)) ([bf08e3c](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/bf08e3c21c80227b1ffe70881bf33febe4b12f5a))
+* **iap:** migrate AppEngineAudienceProvider to Resource Manager v3 ProjectsClient ([#4730](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4730)) ([#4794](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4794)) ([20bc600](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/20bc6000ec930504ec70fee5dd281d680701fe11))
+* **spanner:** validate Sort properties before building ORDER BY clause ([#4772](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4772)) ([#4798](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4798)) ([1aee3be](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/1aee3bebf2b7aa7b143e4dcc64c5bdf2950c6ddb))
+* **trace:** support universe domain and validate credentials ([#4728](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4728)) ([#4793](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4793)) ([d5fc17c](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/d5fc17cdccf1df64c6ec91ad6e00f1fdeb192d44))
+
 ## [3.9.20](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v3.9.19...v3.9.20) (2026-12-08)
 
 
