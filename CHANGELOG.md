@@ -14,6 +14,18 @@ refer to the [commit
 history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
+## [7.5.4](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v7.5.3...v7.5.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** temporarily override org.postgresql:postgresql to 42.7.15 ([#4731](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4731)) ([#4786](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4786)) ([aaf53ae](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/aaf53aebc682d313b78145ac91bb8cd96beb42c3))
+* **generator:** omit default endpoint pinning in generated auto-configs ([#4727](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4727)) ([#4787](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4787)) ([cccbe20](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/cccbe20db525695efeb95b290fd92a7d69bfaa83))
+* **iap:** migrate AppEngineAudienceProvider to Resource Manager v3 ProjectsClient ([#4730](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4730)) ([#4785](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4785)) ([ecfa53a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/ecfa53aab58471cf2784bab5dacd991482a9a736))
+* **secretmanager:** support universe domain for regional endpoints ([#4724](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4724)) ([#4784](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4784)) ([7d7231c](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/7d7231c9d212031fe03b999882757c5821c1ddbb))
+* **spanner:** validate Sort properties before building ORDER BY clause ([#4772](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4772)) ([#4796](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4796)) ([18387ca](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/18387ca1f5101f933109b244c49aacf788a16913))
+* **trace:** support universe domain and validate credentials ([#4728](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4728)) ([#4783](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4783)) ([1450a1d](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/1450a1d2420b0a907c042a44e51641f3cb9ed6d4))
+
 ## [7.5.3](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v7.5.2...v7.5.3) (2026-12-08)
 
 
