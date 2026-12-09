@@ -17,10 +17,12 @@
 package com.google.cloud.spring.autoconfigure.firestore;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
+import com.google.auth.ApiKeyCredentials;
 import com.google.auth.Credentials;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.FirestoreOptions;
@@ -224,6 +226,17 @@ class GcpFirestoreAutoConfigurationTests {
                     .hasRootCauseInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("googleapis.com")
                     .hasMessageContaining("custom.example.com"));
+  }
+
+  @Test
+  void testValidateUniverseDomainSkipsApiKeyCredentials() {
+    ApiKeyCredentials apiKeyCredentials = ApiKeyCredentials.create("test-api-key");
+
+    assertThatCode(
+            () ->
+                GcpFirestoreAutoConfiguration.validateUniverseDomain(
+                    apiKeyCredentials, "custom.example.com"))
+        .doesNotThrowAnyException();
   }
 
   /** Spring Boot config for tests. */
