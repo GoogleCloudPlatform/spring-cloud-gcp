@@ -17,6 +17,7 @@
 package com.google.cloud.spring.data.spanner.repository.query;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
@@ -761,6 +762,44 @@ class SqlSpannerQueryTests {
     assertThat((List<Detail>) result)
         .hasSize(2)
         .containsExactly(new Detail("address line", "5"), new Detail("address line 2", "6"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void customQueryRejectsSqlInjectionInSortTest(boolean useValueExpressionDelegate)
+      throws NoSuchMethodException {
+    String sql =
+        "SELECT * FROM"
+            + " :com.google.cloud.spring.data.spanner.repository.query.SqlSpannerQueryTests$Child:"
+            + " WHERE id = @id AND trader_id = @trader_id";
+    Object[] params =
+        new Object[] {
+          "ID",
+          "TRADER_ID",
+          Sort.by(Order.asc("(CASE WHEN (SELECT 1)=1 THEN id ELSE value END)"))
+        };
+    String[] paramNames = new String[] {"id", "trader_id", "sort"};
+
+    when(queryMethod.isCollectionQuery()).thenReturn(false);
+    when(queryMethod.getReturnedObjectType()).thenReturn((Class) Child.class);
+
+    EvaluationContext evaluationContext = new StandardEvaluationContext();
+    for (int i = 0; i < params.length; i++) {
+      evaluationContext.setVariable(paramNames[i], params[i]);
+    }
+    when(this.valueEvaluationContext.getEvaluationContext()).thenReturn(evaluationContext);
+
+    SqlSpannerQuery sqlSpannerQuery =
+        createQuery(sql, Child.class, false, useValueExpressionDelegate);
+    Method method =
+        QueryHolder.class.getMethod("dummyMethod5", String.class, String.class, Sort.class);
+    when(this.queryMethod.getQueryMethod()).thenReturn(method);
+    Parameters<?, ?> parameters = new DefaultParameters(ParametersSource.of(method));
+    doReturn(parameters).when(this.queryMethod).getParameters();
+
+    assertThatThrownBy(() -> sqlSpannerQuery.execute(params))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("Invalid sort property");
   }
 
   private static class Singer {
