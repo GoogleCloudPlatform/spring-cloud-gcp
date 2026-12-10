@@ -15,6 +15,17 @@ history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
 
+## [9.0.0](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.4.1...v9.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* Upgrades Spring Boot to `4.2.0`, Spring Cloud to `2026.0.0` (Paddington), and Micrometer Tracing to `1.8.0`. Requires Spring Boot `4.2.x`; Spring Boot `4.0.x`/`4.1.x` applications should remain on `8.x`.
+
+### Features
+
+* upgrade to Spring Boot 4.2.0 and Spring Cloud 2026.0.0 ([#4813](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4813)) ([597e8bf](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/597e8bf93afe7a38d734a482bda3ca194a8f463c))
+
 ## [8.4.1](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.4.0...v8.4.1) (2026-12-10)
 
 
