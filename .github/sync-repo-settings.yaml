@@ -41,6 +41,15 @@ branchProtectionRules:
     requiredApprovingReviewCount: 1
     requiresCodeOwnerReviews: true
     requiresStrictStatusChecks: false
+  - pattern: 8.x
+    isAdminEnforced: true
+    requiredStatusCheckContexts:
+      - 'cla/google'
+      - 'unitTests (17)'
+      - 'unitTests (21)'
+      - 'unitTests (25)'
+      - 'releaseCheck'
+      - 'conventionalcommits.org'
   - pattern: 7.x
     isAdminEnforced: true
     requiredStatusCheckContexts:
