@@ -15,6 +15,19 @@ history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
 
+## [8.4.1](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.4.0...v8.4.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **firestore:** skip universe domain validation for ApiKeyCredentials ([#4736](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4736)) ([942ab51](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/942ab51578475c6ee7e43415689aa0bd0a0fa31b))
+* revert Spring Boot 4.2.0 and Spring Cloud 2026.0.0 upgrade ([#4810](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4810)) ([5919870](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/591987082f5112cc42a892183f150ef41fff7e9c))
+
+
+### Documentation
+
+* update README and compatibility table for 8.4.0 ([#4803](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4803)) ([5ce9a47](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/5ce9a47978a86b5d2c8ca32c20123cf85c520a78))
+
 ## [8.4.0](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.3.2...v8.4.0) (2026-12-08)
 
 
