@@ -61,10 +61,16 @@ This project has dependency and transitive dependencies on Spring Projects. The 
 |===
 | Spring Framework on Google Cloud | Spring Cloud | Spring Boot | Spring Framework | Supported
 
+|9.x
+|https://github.com/spring-cloud/spring-cloud-release/wiki/Spring-Cloud-2026.0-Release-Notes[2026.0.x] (Paddington)
+|https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes[4.2.x]
+|https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.1-Release-Notes[7.1.x]
+|Yes
+
 |8.x
-|https://github.com/spring-cloud/spring-cloud-release/wiki/Spring-Cloud-2025.1-Release-Notes[2025.1.x] (Oakwood), https://github.com/spring-cloud/spring-cloud-release/releases/tag/v2026.0.0[2026.0.x] (Paddington)***
-|https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes[4.0.x], https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.1-Release-Notes[4.1.x], https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes[4.2.x]***
-|https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes[7.0.0 or above]
+|https://github.com/spring-cloud/spring-cloud-release/wiki/Spring-Cloud-2025.1-Release-Notes[2025.1.x] (Oakwood)
+|https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes[4.0.x], https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.1-Release-Notes[4.1.x]
+|https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes[7.0.x]
 |Yes
 
 |7.x
@@ -106,8 +112,7 @@ This project has dependency and transitive dependencies on Spring Projects. The 
 |No
 |===
 &ast; The Spring Cloud GCP 5.x trace module only supports Spring Boot 3.3.x due to link:https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.3-Release-Notes#brave-and-zipkin[Boot's major version increment] of its Brave and Zipkin dependencies. +
-&ast;&ast; Branches supporting critical patches only will be deprecated after 1 year. +
-&ast;&ast;&ast; Spring Boot 4.2.x and Spring Cloud 2026.0.x are supported starting with Spring Cloud GCP 8.4.0.
+&ast;&ast; Branches supporting critical patches only will be deprecated after 1 year.
 
 == Spring Initializr
 
