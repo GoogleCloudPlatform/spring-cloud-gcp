@@ -15,6 +15,13 @@ history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
 
+## [9.0.1](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v9.0.0...v9.0.1) (2026-12-11)
+
+
+### Documentation
+
+* update README and compatibility table for 9.0.0 and 8.4.1 ([#4816](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4816)) ([43e289a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/43e289a702db397f133839a596895fe88023c6e8))
+
 ## [9.0.0](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.4.1...v9.0.0) (2026-12-10)
 
 
