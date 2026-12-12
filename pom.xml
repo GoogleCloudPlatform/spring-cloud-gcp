@@ -133,7 +133,7 @@
 			<dependency>
 				<groupId>tools.jackson.dataformat</groupId>
 				<artifactId>jackson-dataformat-yaml</artifactId>
-				<version>3.0.2</version>
+				<version>3.3.0</version>
 			</dependency>
 
 			<!-- Temporary override for CVE-2026-134841..CVE-2026-134848 until Spring Boot manages >= 42.7.15 -->
