@@ -145,7 +145,7 @@ They do *not* control message redelivery; only message acknowledgement deadline 
 | `spring.cloud.gcp.pubsub.[subscriber,publisher].retry.total-timeout-seconds`|
 TotalTimeout has ultimate control over how long the logic should keep trying the remote call until it gives up completely.
 The higher the total timeout, the more retries can be attempted. | No | 0
-| `spring.cloud.gcp.pubsub.[subscriber,publisher].retry.initial-retry-delay-second`|
+| `spring.cloud.gcp.pubsub.[subscriber,publisher].retry.initial-retry-delay-seconds`|
 InitialRetryDelay controls the delay before the first retry.
 Subsequent retries will use this value adjusted according to the RetryDelayMultiplier. | No | 0
 | `spring.cloud.gcp.pubsub.[subscriber,publisher].retry.retry-delay-multiplier`|
@@ -175,7 +175,7 @@ Subscription-specific Configuration
 | `spring.cloud.gcp.pubsub.subscription.[subscription-name].retryableCodes` | RPC status codes that should be retried when pulling messages. | No | UNKNOWN,ABORTED,UNAVAILABLE
 | `spring.cloud.gcp.pubsub.subscription.[subscription-name].retry.total-timeout-seconds`|
 TotalTimeout has ultimate control over how long the logic should keep trying the remote call until it gives up completely. The higher the total timeout, the more retries can be attempted. | No | 0
-| `spring.cloud.gcp.pubsub.subscription.[subscription-name].retry.initial-retry-delay-second`|
+| `spring.cloud.gcp.pubsub.subscription.[subscription-name].retry.initial-retry-delay-seconds`|
 InitialRetryDelay controls the delay before the first retry.
 Subsequent retries will use this value adjusted according to the RetryDelayMultiplier. | No | 0
 | `spring.cloud.gcp.pubsub.subscription.[subscription-name].retry.retry-delay-multiplier`|

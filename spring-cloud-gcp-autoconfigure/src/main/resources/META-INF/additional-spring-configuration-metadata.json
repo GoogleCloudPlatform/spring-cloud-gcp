@@ -9,8 +9,8 @@
     {
       "name": "spring.cloud.gcp.config.enabled",
       "type": "java.lang.Boolean",
-      "description": "Auto-configure Google Cloud Runtime components.",
-      "defaultValue": true
+      "description": "Auto-configure Google Cloud Runtime Configurator components.",
+      "defaultValue": false
     },
     {
       "name": "spring.cloud.gcp.datastore.enabled",
