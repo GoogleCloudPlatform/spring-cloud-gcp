@@ -73,6 +73,17 @@ The following configuration options are available:
 | `spring.cloud.gcp.datastore.credentials.encoded-key` | Base64-encoded OAuth2 credentials for authenticating with the Google Cloud Datastore API, if different from the ones in the <<spring-cloud-gcp-core,Spring Framework on Google Cloud Core Module>> | No |
 | `spring.cloud.gcp.datastore.credentials.scopes` | https://developers.google.com/identity/protocols/googlescopes[OAuth2 scope] for Spring Framework on Google CloudDatastore credentials | No | https://www.googleapis.com/auth/datastore
 | `spring.cloud.gcp.datastore.namespace` | The Cloud Datastore namespace to use | No | the Default namespace of Cloud Datastore in your Google Cloud project
+| `spring.cloud.gcp.datastore.use-http-json` | Use HTTP/JSON instead of gRPC | No | `false`
+| `spring.cloud.gcp.datastore.timeout.connect-timeout-ms` | HTTP connection timeout in milliseconds | No | Client default
+| `spring.cloud.gcp.datastore.timeout.read-timeout-ms` | HTTP read timeout in milliseconds | No | Client default
+| `spring.cloud.gcp.datastore.retry.max-attempts` | Maximum number of attempts, including the initial call | No | Client default
+| `spring.cloud.gcp.datastore.retry.total-timeout` | Total time budget including retries | No | Client default
+| `spring.cloud.gcp.datastore.retry.initial-rpc-timeout` | Timeout for the first RPC attempt | No | Client default
+| `spring.cloud.gcp.datastore.retry.max-rpc-timeout` | Upper limit on the timeout for each RPC attempt | No | Client default
+| `spring.cloud.gcp.datastore.retry.rpc-timeout-multiplier` | Factor applied to the RPC timeout after each retry | No | Client default
+| `spring.cloud.gcp.datastore.retry.initial-retry-delay` | Delay before the first retry | No | Client default
+| `spring.cloud.gcp.datastore.retry.max-retry-delay` | Maximum delay between retries | No | Client default
+| `spring.cloud.gcp.datastore.retry.retry-delay-multiplier` | Factor applied to the delay between retries | No | Client default
 | `spring.cloud.gcp.datastore.host` | The `hostname:port` of the datastore service or emulator to connect to. Can be used to connect to a manually started https://cloud.google.com/datastore/docs/tools/datastore-emulator[Datastore Emulator]. If the autoconfigured emulator is enabled, this property will be ignored and `localhost:<emulator_port>` will be used. | No |
 | `spring.cloud.gcp.datastore.emulator.enabled` | To enable the auto configuration to start a local instance of the Datastore Emulator. | No | `false`
 | `spring.cloud.gcp.datastore.emulator.port` | The local port to use for the Datastore Emulator | No | `8081`
@@ -84,6 +95,36 @@ The following configuration options are available:
 If configured to `true`, `null` value will not be inserted into the datastore.
 
 |===
+
+==== Timeouts and retries
+
+The client uses gRPC by default.
+Setting HTTP timeouts alone leaves gRPC enabled and has no effect on its deadlines.
+For HTTP/JSON, a timeout of zero means no timeout and a negative value keeps the client default.
+The following example allows one second to connect and two seconds to read, with retries disabled.
+
+[source,properties]
+----
+spring.cloud.gcp.datastore.use-http-json=true
+spring.cloud.gcp.datastore.timeout.connect-timeout-ms=1000
+spring.cloud.gcp.datastore.timeout.read-timeout-ms=2000
+spring.cloud.gcp.datastore.retry.max-attempts=1
+----
+
+Retry settings apply to both transports and leave unspecified client settings unchanged.
+Use Spring Boot durations such as `250ms` or `3s` for retry delays and timeouts.
+For example, to allow up to three attempts for a retryable gRPC call within eight seconds, use the following settings.
+
+[source,properties]
+----
+spring.cloud.gcp.datastore.retry.max-attempts=3
+spring.cloud.gcp.datastore.retry.total-timeout=8s
+spring.cloud.gcp.datastore.retry.initial-rpc-timeout=2s
+spring.cloud.gcp.datastore.retry.max-rpc-timeout=3s
+spring.cloud.gcp.datastore.retry.rpc-timeout-multiplier=1.5
+----
+
+When `retry.max-attempts=1`, the gRPC client uses `retry.total-timeout` for the single call.
 
 ==== Repository settings
 

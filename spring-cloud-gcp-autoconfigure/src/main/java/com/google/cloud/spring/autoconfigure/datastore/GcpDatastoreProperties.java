@@ -19,6 +19,7 @@ package com.google.cloud.spring.autoconfigure.datastore;
 import com.google.cloud.spring.core.Credentials;
 import com.google.cloud.spring.core.CredentialsSupplier;
 import com.google.cloud.spring.core.GcpScope;
+import com.google.cloud.spring.core.Retry;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
@@ -51,6 +52,12 @@ public class GcpDatastoreProperties implements CredentialsSupplier {
 
   /** Whether to use HTTP/JSON transport instead of gRPC for Cloud Datastore. */
   private boolean useHttpJson;
+
+  /** HTTP timeouts, ignored when using gRPC. */
+  private final Timeout timeout = new Timeout();
+
+  /** Overrides for the Datastore client's retry settings. */
+  @NestedConfigurationProperty private Retry retry;
 
   /**
    * Maximum number of Datastore clients to cache when using dynamic namespaces. Defaults to 100.
@@ -140,5 +147,43 @@ public class GcpDatastoreProperties implements CredentialsSupplier {
    */
   public void setCacheCapacity(int cacheCapacity) {
     this.cacheCapacity = cacheCapacity;
+  }
+
+  public Timeout getTimeout() {
+    return this.timeout;
+  }
+
+  public Retry getRetry() {
+    return this.retry;
+  }
+
+  public void setRetry(Retry retry) {
+    this.retry = retry;
+  }
+
+  /** Timeouts for the HTTP/JSON transport. */
+  public static class Timeout {
+
+    /** Time in milliseconds to establish an HTTP connection. */
+    private Integer connectTimeoutMs;
+
+    /** Time in milliseconds to wait for data on an established HTTP connection. */
+    private Integer readTimeoutMs;
+
+    public Integer getConnectTimeoutMs() {
+      return this.connectTimeoutMs;
+    }
+
+    public void setConnectTimeoutMs(Integer connectTimeoutMs) {
+      this.connectTimeoutMs = connectTimeoutMs;
+    }
+
+    public Integer getReadTimeoutMs() {
+      return this.readTimeoutMs;
+    }
+
+    public void setReadTimeoutMs(Integer readTimeoutMs) {
+      this.readTimeoutMs = readTimeoutMs;
+    }
   }
 }

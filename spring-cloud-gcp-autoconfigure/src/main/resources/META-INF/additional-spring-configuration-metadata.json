@@ -19,6 +19,31 @@
       "defaultValue": true
     },
     {
+      "name": "spring.cloud.gcp.datastore.retry.initial-retry-delay",
+      "type": "java.time.Duration",
+      "description": "Delay before the first retry."
+    },
+    {
+      "name": "spring.cloud.gcp.datastore.retry.initial-rpc-timeout",
+      "type": "java.time.Duration",
+      "description": "Timeout for the first RPC attempt."
+    },
+    {
+      "name": "spring.cloud.gcp.datastore.retry.max-retry-delay",
+      "type": "java.time.Duration",
+      "description": "Maximum delay between retries."
+    },
+    {
+      "name": "spring.cloud.gcp.datastore.retry.max-rpc-timeout",
+      "type": "java.time.Duration",
+      "description": "Maximum timeout for an RPC attempt."
+    },
+    {
+      "name": "spring.cloud.gcp.datastore.retry.total-timeout",
+      "type": "java.time.Duration",
+      "description": "Total timeout including retries."
+    },
+    {
       "name": "spring.cloud.gcp.firestore.enabled",
       "type": "java.lang.Boolean",
       "description": "Auto-configure Google Cloud Firestore components.",
