@@ -17,8 +17,10 @@
 package com.google.cloud.spring.autoconfigure.datastore;
 
 import com.google.api.gax.core.CredentialsProvider;
+import com.google.api.gax.retrying.RetrySettings;
 import com.google.auth.Credentials;
 import com.google.cloud.NoCredentials;
+import com.google.cloud.ServiceOptions;
 import com.google.cloud.datastore.Datastore;
 import com.google.cloud.datastore.DatastoreOptions;
 import com.google.cloud.datastore.DatastoreReaderWriter;
@@ -27,6 +29,7 @@ import com.google.cloud.spring.autoconfigure.core.GcpContextAutoConfiguration;
 import com.google.cloud.spring.core.DefaultCredentialsProvider;
 import com.google.cloud.spring.core.GcpProjectIdProvider;
 import com.google.cloud.spring.core.UserAgentHeaderProvider;
+import com.google.cloud.spring.core.util.RetryUtil;
 import com.google.cloud.spring.data.datastore.core.DatastoreOperations;
 import com.google.cloud.spring.data.datastore.core.DatastoreTemplate;
 import com.google.cloud.spring.data.datastore.core.convert.DatastoreCustomConversions;
@@ -81,7 +84,9 @@ public class GcpDatastoreAutoConfiguration {
 
   private final String host;
 
-  private final boolean useHttpJson;
+  private final HttpTransportOptions httpTransportOptions;
+
+  private final RetrySettings retrySettings;
 
   private final int cacheCapacity;
 
@@ -116,8 +121,28 @@ public class GcpDatastoreAutoConfiguration {
     }
 
     this.host = hostToConnect;
-    this.useHttpJson = gcpDatastoreProperties.isUseHttpJson();
+    this.httpTransportOptions =
+        gcpDatastoreProperties.isUseHttpJson()
+            ? buildHttpTransportOptions(gcpDatastoreProperties.getTimeout())
+            : null;
+    this.retrySettings =
+        gcpDatastoreProperties.getRetry() == null
+            ? null
+            : RetryUtil.updateRetrySettings(
+                ServiceOptions.getDefaultRetrySettings(), gcpDatastoreProperties.getRetry());
     this.cacheCapacity = gcpDatastoreProperties.getCacheCapacity();
+  }
+
+  private static HttpTransportOptions buildHttpTransportOptions(
+      GcpDatastoreProperties.Timeout timeout) {
+    HttpTransportOptions.Builder builder = HttpTransportOptions.newBuilder();
+    if (timeout.getConnectTimeoutMs() != null) {
+      builder.setConnectTimeout(timeout.getConnectTimeoutMs());
+    }
+    if (timeout.getReadTimeoutMs() != null) {
+      builder.setReadTimeout(timeout.getReadTimeoutMs());
+    }
+    return builder.build();
   }
 
   @Bean
@@ -323,8 +348,11 @@ public class GcpDatastoreAutoConfiguration {
             .setProjectId(this.projectId)
             .setHeaderProvider(new UserAgentHeaderProvider(this.getClass()))
             .setCredentials(this.credentials);
-    if (this.useHttpJson) {
-      builder.setTransportOptions(HttpTransportOptions.newBuilder().build());
+    if (this.httpTransportOptions != null) {
+      builder.setTransportOptions(this.httpTransportOptions);
+    }
+    if (this.retrySettings != null) {
+      builder.setRetrySettings(this.retrySettings);
     }
     if (namespace != null) {
       builder.setNamespace(namespace);

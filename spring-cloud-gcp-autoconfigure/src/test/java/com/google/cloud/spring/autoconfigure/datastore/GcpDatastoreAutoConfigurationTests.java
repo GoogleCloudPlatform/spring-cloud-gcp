@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.api.gax.core.NoCredentialsProvider;
 import com.google.cloud.NoCredentials;
+import com.google.cloud.ServiceOptions;
 import com.google.cloud.datastore.Datastore;
 import com.google.cloud.datastore.DatastoreOptions;
 import com.google.cloud.http.HttpTransportOptions;
@@ -37,6 +38,7 @@ import com.google.cloud.spring.data.datastore.core.DatastoreOperations;
 import com.google.cloud.spring.data.datastore.core.DatastoreTemplate;
 import com.google.cloud.spring.data.datastore.core.DatastoreTransactionManager;
 import com.google.cloud.spring.data.datastore.core.mapping.DatastoreMappingContext;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
@@ -122,11 +124,63 @@ class GcpDatastoreAutoConfigurationTests {
     this.contextRunner.run(
         context -> {
           DatastoreOptions datastoreOptions = getDatastoreBean(context).getOptions();
+          assertThat(datastoreOptions.getRetrySettings())
+              .isEqualTo(ServiceOptions.getDefaultRetrySettings());
           assertThat(datastoreOptions.getProjectId()).isEqualTo("test-project");
           assertThat(datastoreOptions.getDatabaseId()).isEqualTo("test-database");
           assertThat(datastoreOptions.getNamespace()).isEqualTo("testNamespace");
           assertThat(datastoreOptions.getHost()).isEqualTo("localhost:8081");
         });
+  }
+
+  @Test
+  void httpTimeoutsAndPartialRetryOverrides() {
+    this.contextRunner
+        .withPropertyValues(
+            "spring.cloud.gcp.datastore.use-http-json=true",
+            "spring.cloud.gcp.datastore.timeout.connect-timeout-ms=1234",
+            "spring.cloud.gcp.datastore.timeout.read-timeout-ms=5678",
+            "spring.cloud.gcp.datastore.retry.max-attempts=1")
+        .run(
+            context -> {
+              DatastoreOptions options = getDatastoreBean(context).getOptions();
+              HttpTransportOptions http = (HttpTransportOptions) options.getTransportOptions();
+              assertThat(http.getConnectTimeout()).isEqualTo(1234);
+              assertThat(http.getReadTimeout()).isEqualTo(5678);
+              assertThat(options.getRetrySettings())
+                  .isEqualTo(
+                      ServiceOptions.getDefaultRetrySettings().toBuilder().setMaxAttempts(1).build());
+            });
+  }
+
+  @Test
+  void grpcUsesRetrySettingsWithoutSwitchingToHttp() {
+    this.contextRunner
+        .withPropertyValues(
+            "spring.cloud.gcp.datastore.timeout.read-timeout-ms=1234",
+            "spring.cloud.gcp.datastore.retry.total-timeout=12s",
+            "spring.cloud.gcp.datastore.retry.initial-rpc-timeout=1s",
+            "spring.cloud.gcp.datastore.retry.max-rpc-timeout=4s",
+            "spring.cloud.gcp.datastore.retry.rpc-timeout-multiplier=1.5",
+            "spring.cloud.gcp.datastore.retry.initial-retry-delay=100ms",
+            "spring.cloud.gcp.datastore.retry.max-retry-delay=2s",
+            "spring.cloud.gcp.datastore.retry.retry-delay-multiplier=1.2")
+        .run(
+            context -> {
+              DatastoreOptions options = getDatastoreBean(context).getOptions();
+              assertThat(options.getTransportOptions()).isNotInstanceOf(HttpTransportOptions.class);
+              assertThat(options.getRetrySettings())
+                  .isEqualTo(
+                      ServiceOptions.getDefaultRetrySettings().toBuilder()
+                          .setTotalTimeoutDuration(Duration.ofSeconds(12))
+                          .setInitialRpcTimeoutDuration(Duration.ofSeconds(1))
+                          .setMaxRpcTimeoutDuration(Duration.ofSeconds(4))
+                          .setRpcTimeoutMultiplier(1.5)
+                          .setInitialRetryDelayDuration(Duration.ofMillis(100))
+                          .setMaxRetryDelayDuration(Duration.ofSeconds(2))
+                          .setRetryDelayMultiplier(1.2)
+                          .build());
+            });
   }
 
   @Test
@@ -175,6 +229,7 @@ class GcpDatastoreAutoConfigurationTests {
                 "spring.cloud.gcp.datastore.project-id=test-project",
                 "spring.cloud.gcp.datastore.host=localhost:8081",
                 "spring.cloud.gcp.datastore.use-http-json=true",
+                "spring.cloud.gcp.datastore.timeout.read-timeout-ms=3456",
                 "management.health.datastore.enabled=false");
 
     runner.run(
@@ -184,6 +239,11 @@ class GcpDatastoreAutoConfigurationTests {
           Datastore client = provider.get();
           assertThat(client.getOptions().getTransportOptions())
               .isInstanceOf(HttpTransportOptions.class);
+          HttpTransportOptions http =
+              (HttpTransportOptions) client.getOptions().getTransportOptions();
+          assertThat(http.getReadTimeout()).isEqualTo(3456);
+          assertThat(http.getConnectTimeout())
+              .isEqualTo(HttpTransportOptions.newBuilder().build().getConnectTimeout());
           assertThat(client.getOptions().getNamespace()).isEqualTo("dynamic-namespace");
         });
   }
