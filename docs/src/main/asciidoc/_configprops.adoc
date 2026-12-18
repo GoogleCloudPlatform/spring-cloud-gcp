@@ -10,7 +10,7 @@
 |spring.cloud.gcp.config.credentials.encoded-key |  | 
 |spring.cloud.gcp.config.credentials.location |  | 
 |spring.cloud.gcp.config.credentials.scopes |  | 
-|spring.cloud.gcp.config.enabled | true | Auto-configure Google Cloud Runtime components.
+|spring.cloud.gcp.config.enabled | false | Auto-configure Google Cloud Runtime Configurator components.
 |spring.cloud.gcp.config.name |  | Name of the application.
 |spring.cloud.gcp.config.profile |  | Comma-delimited string of profiles under which the app is running. Gets its default value from the {@code spring.profiles.active} property, falling back on the {@code spring.profiles.default} property.
 |spring.cloud.gcp.config.project-id |  | Overrides the Google Cloud project ID specified in the Core module.
