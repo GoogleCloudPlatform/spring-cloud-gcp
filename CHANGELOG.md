@@ -15,6 +15,18 @@ history](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commits/main)
 on GitHub.
 
 
+## [9.0.1](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v9.0.0...v9.0.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* align config.enabled metadata and Vision/PubSub doc property names ([#4825](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4825)) ([e8b6091](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/e8b6091790e166f7987227789a50f9a490854aaf))
+
+
+### Documentation
+
+* update README and compatibility table for 9.0.0 and 8.4.1 ([#4816](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/issues/4816)) ([43e289a](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/commit/43e289a702db397f133839a596895fe88023c6e8))
+
 ## [9.0.0](https://github.com/GoogleCloudPlatform/spring-cloud-gcp/compare/v8.4.1...v9.0.0) (2026-12-10)
 
 
