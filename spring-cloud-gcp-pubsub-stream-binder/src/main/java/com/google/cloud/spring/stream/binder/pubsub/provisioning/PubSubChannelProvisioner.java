@@ -20,10 +20,13 @@ import com.google.api.gax.rpc.AlreadyExistsException;
 import com.google.api.gax.rpc.ApiException;
 import com.google.api.gax.rpc.StatusCode;
 import com.google.cloud.spring.pubsub.PubSubAdmin;
+import com.google.cloud.spring.pubsub.support.PubSubSubscriptionUtils;
+import com.google.cloud.spring.pubsub.support.PubSubTopicUtils;
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubConsumerProperties;
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubProducerProperties;
 import com.google.pubsub.v1.DeadLetterPolicy;
 import com.google.pubsub.v1.ExpirationPolicy;
+import com.google.pubsub.v1.ProjectSubscriptionName;
 import com.google.pubsub.v1.Subscription;
 import com.google.pubsub.v1.Topic;
 import com.google.pubsub.v1.TopicName;
@@ -135,9 +138,20 @@ public class PubSubChannelProvisioner
       try {
         return this.pubSubAdmin.createTopic(topicName);
       } catch (AlreadyExistsException alreadyExistsException) {
-        // Sometimes 2+ instances of this application will race to create the topic, so this ensures
-        // we retry in the non-winning instances. In the rare case it fails, we throw an exception.
-        return ensureTopicExists(topicName, false);
+        // Retry lookup once when racing with another instance or when the topic already exists.
+        try {
+          Topic existing = this.pubSubAdmin.getTopic(topicName);
+          if (existing != null) {
+            return existing;
+          }
+        } catch (ApiException ex) {
+          // If lookup returns PERMISSION_DENIED after AlreadyExistsException, the topic is
+          // confirmed to exist; synthesize a Topic carrying its canonical name.
+          if (isPermissionDenied(ex)) {
+            return Topic.newBuilder().setName(resolveTopicName(topicName)).build();
+          }
+          throw ex;
+        }
       }
     }
     throw new ProvisioningException("Non-existing '" + topicName + "' topic.");
@@ -153,12 +167,51 @@ public class PubSubChannelProvisioner
       return createSubscription(subscriptionName, topicName, properties);
     } catch (AlreadyExistsException alreadyExistsException) {
       // Retry lookup once when another instance created the subscription concurrently.
-      Subscription existing = this.pubSubAdmin.getSubscription(subscriptionName);
-      if (existing != null) {
-        return existing;
+      try {
+        Subscription existing = this.pubSubAdmin.getSubscription(subscriptionName);
+        if (existing != null) {
+          return existing;
+        }
+      } catch (ApiException ex) {
+        // If lookup returns PERMISSION_DENIED after AlreadyExistsException, the subscription is
+        // confirmed to exist; synthesize a Subscription carrying its canonical name.
+        if (isPermissionDenied(ex)) {
+          return Subscription.newBuilder()
+              .setName(resolveSubscriptionName(subscriptionName))
+              .build();
+        }
+        throw ex;
       }
       throw new ProvisioningException("Non-existing '" + subscriptionName + "' subscription.");
     }
+  }
+
+  /**
+   * Resolves a topic name to its fully qualified resource name when {@link
+   * PubSubAdmin#getProjectId()} is available.
+   */
+  private String resolveTopicName(String topicName) {
+    if (TopicName.isParsableFrom(topicName)) {
+      return topicName;
+    }
+    String projectId = this.pubSubAdmin.getProjectId();
+    return StringUtils.hasText(projectId)
+        ? PubSubTopicUtils.toTopicName(topicName, projectId).toString()
+        : topicName;
+  }
+
+  /**
+   * Resolves a subscription name to its fully qualified resource name when {@link
+   * PubSubAdmin#getProjectId()} is available.
+   */
+  private String resolveSubscriptionName(String subscriptionName) {
+    if (ProjectSubscriptionName.isParsableFrom(subscriptionName)) {
+      return subscriptionName;
+    }
+    String projectId = this.pubSubAdmin.getProjectId();
+    return StringUtils.hasText(projectId)
+        ? PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId).toString()
+        : subscriptionName;
   }
 
   /**

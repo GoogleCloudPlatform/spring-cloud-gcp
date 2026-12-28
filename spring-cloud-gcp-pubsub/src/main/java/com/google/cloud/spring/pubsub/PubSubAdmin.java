@@ -141,6 +141,15 @@ public class PubSubAdmin implements AutoCloseable {
   }
 
   /**
+   * Returns the Google Cloud project ID configured for this {@link PubSubAdmin}.
+   *
+   * @return the project ID
+   */
+  public String getProjectId() {
+    return this.projectId;
+  }
+
+  /**
    * Create a new topic on Google Cloud Pub/Sub.
    *
    * @param topicName the name for the new topic within the current project, or the fully-qualified

@@ -495,4 +495,32 @@ class PubSubChannelProvisionerTests {
                 this.pubSubChannelProvisioner.ensureSubscriptionExists(
                     "subscription_A", "topic_A", this.pubSubConsumerProperties));
   }
+
+  @Test
+  void testEnsureTopicExists_permissionDeniedAndAlreadyExists_returnsResolvedTopic() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getProjectId()).thenReturn("test-project");
+    when(this.pubSubAdminMock.getTopic("topic_A")).thenThrow(permissionDenied);
+    when(this.pubSubAdminMock.createTopic("topic_A")).thenThrow(AlreadyExistsException.class);
+
+    Topic result = this.pubSubChannelProvisioner.ensureTopicExists("topic_A", true);
+
+    assertThat(result.getName()).isEqualTo("projects/test-project/topics/topic_A");
+  }
+
+  @Test
+  void testEnsureSubscriptionExists_permissionDeniedAndAlreadyExists_returnsResolvedSubscription() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getProjectId()).thenReturn("test-project");
+    when(this.pubSubAdminMock.getSubscription("subscription_A")).thenThrow(permissionDenied);
+    doThrow(AlreadyExistsException.class).when(this.pubSubAdminMock).createSubscription(any());
+
+    Subscription result =
+        this.pubSubChannelProvisioner.ensureSubscriptionExists(
+            "subscription_A", "topic_A", this.pubSubConsumerProperties);
+
+    assertThat(result.getName()).isEqualTo("projects/test-project/subscriptions/subscription_A");
+  }
 }
