@@ -17,6 +17,8 @@
 package com.google.cloud.spring.stream.binder.pubsub.provisioning;
 
 import com.google.api.gax.rpc.AlreadyExistsException;
+import com.google.api.gax.rpc.ApiException;
+import com.google.api.gax.rpc.StatusCode;
 import com.google.cloud.spring.pubsub.PubSubAdmin;
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubConsumerProperties;
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubProducerProperties;
@@ -124,7 +126,7 @@ public class PubSubChannelProvisioner
   }
 
   Topic ensureTopicExists(String topicName, boolean autoCreate) {
-    Topic topic = this.pubSubAdmin.getTopic(topicName);
+    Topic topic = getTopicForAutoCreate(topicName, autoCreate);
     if (topic != null) {
       return topic;
     }
@@ -143,11 +145,60 @@ public class PubSubChannelProvisioner
 
   Subscription ensureSubscriptionExists(
       String subscriptionName, String topicName, PubSubConsumerProperties properties) {
-    Subscription subscription = this.pubSubAdmin.getSubscription(subscriptionName);
-    if (subscription == null) {
-      return createSubscription(subscriptionName, topicName, properties);
+    Subscription subscription = getSubscriptionForAutoCreate(subscriptionName);
+    if (subscription != null) {
+      return subscription;
     }
-    return subscription;
+    try {
+      return createSubscription(subscriptionName, topicName, properties);
+    } catch (AlreadyExistsException alreadyExistsException) {
+      // Retry lookup once when another instance created the subscription concurrently.
+      Subscription existing = this.pubSubAdmin.getSubscription(subscriptionName);
+      if (existing != null) {
+        return existing;
+      }
+      throw new ProvisioningException("Non-existing '" + subscriptionName + "' subscription.");
+    }
+  }
+
+  /**
+   * Looks up a topic, returning {@code null} on {@code PERMISSION_DENIED} when auto-creation is
+   * enabled so callers without project-level {@code pubsub.topics.get} can proceed to create a
+   * missing topic under Pub/Sub error scrubbing.
+   */
+  private Topic getTopicForAutoCreate(String topicName, boolean autoCreate) {
+    try {
+      return this.pubSubAdmin.getTopic(topicName);
+    } catch (ApiException ex) {
+      // Fall back to createTopic on scrubbed PERMISSION_DENIED when auto-creation is allowed.
+      if (autoCreate && isPermissionDenied(ex)) {
+        return null;
+      }
+      throw ex;
+    }
+  }
+
+  /**
+   * Looks up a subscription, returning {@code null} on {@code PERMISSION_DENIED} so callers without
+   * project-level {@code pubsub.subscriptions.get} can proceed to create a missing subscription
+   * under Pub/Sub error scrubbing.
+   */
+  private Subscription getSubscriptionForAutoCreate(String subscriptionName) {
+    try {
+      return this.pubSubAdmin.getSubscription(subscriptionName);
+    } catch (ApiException ex) {
+      // Fall back to createSubscription on scrubbed PERMISSION_DENIED during auto-creation.
+      if (isPermissionDenied(ex)) {
+        return null;
+      }
+      throw ex;
+    }
+  }
+
+  /** Returns whether the given {@link ApiException} carries {@code PERMISSION_DENIED}. */
+  private static boolean isPermissionDenied(ApiException ex) {
+    return ex.getStatusCode() != null
+        && ex.getStatusCode().getCode() == StatusCode.Code.PERMISSION_DENIED;
   }
 
   private Subscription createSubscription(

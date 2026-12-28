@@ -531,6 +531,8 @@ It allows for the creation, deletion and listing of topics and subscriptions.
 
 NOTE: Generally when referring to topics and subscriptions, you can either use the short canonical name within the current project, or the fully-qualified name referring to a topic or subscription in a different project using the `projects/[project_name]/(topics|subscriptions)/<name>` format.
 
+NOTE: `PubSubAdmin.getTopic()` and `PubSubAdmin.getSubscription()` return `null` only when Cloud Pub/Sub responds with `NOT_FOUND`. Principals without project-level `pubsub.topics.get` or `pubsub.subscriptions.get` permissions receive `PERMISSION_DENIED` for nonexistent resources under Cloud Pub/Sub error scrubbing.
+
 The Spring Boot starter for GCP Pub/Sub autoconfigures a `PubSubAdmin` object using the `GcpProjectIdProvider` and the `CredentialsProvider` autoconfigured by the Spring Boot GCP Core starter.
 
 ==== Creating a topic

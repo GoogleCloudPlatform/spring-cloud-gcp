@@ -157,6 +157,10 @@ public class PubSubAdmin implements AutoCloseable {
   /**
    * Get the configuration of a Google Cloud Pub/Sub topic.
    *
+   * <p>Returns {@code null} only when Cloud Pub/Sub responds with {@code NOT_FOUND}. Callers that
+   * lack project-level {@code pubsub.topics.get} permission receive {@code PERMISSION_DENIED} for
+   * nonexistent topics under Cloud Pub/Sub error scrubbing.
+   *
    * @param topicName short topic name, e.g., "topicName", or the fully-qualified topic name in the
    *     {@code projects/[project_name]/topics/[topic_name]} format
    * @return topic configuration or {@code null} if topic doesn't exist
@@ -311,6 +315,10 @@ public class PubSubAdmin implements AutoCloseable {
 
   /**
    * Get the configuration of a Google Cloud Pub/Sub subscription.
+   *
+   * <p>Returns {@code null} only when Cloud Pub/Sub responds with {@code NOT_FOUND}. Callers that
+   * lack project-level {@code pubsub.subscriptions.get} permission receive {@code
+   * PERMISSION_DENIED} for nonexistent subscriptions under Cloud Pub/Sub error scrubbing.
    *
    * @param subscriptionName short subscription name, e.g., "subscriptionName", or the
    *     fully-qualified subscription name in the {@code
