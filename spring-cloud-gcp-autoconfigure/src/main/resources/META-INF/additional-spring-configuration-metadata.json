@@ -141,7 +141,7 @@
     {
       "name": "management.health.pubsub.enabled",
       "type": "java.lang.Boolean",
-      "description": "Whether to enable the Pub/Sub health indicator when used with Spring Boot Actuator.",
+      "description": "Whether to enable the Pub/Sub health indicator when used with Spring Boot Actuator and spring.cloud.gcp.pubsub.health.subscription is configured.",
       "defaultValue": true
     },
     {

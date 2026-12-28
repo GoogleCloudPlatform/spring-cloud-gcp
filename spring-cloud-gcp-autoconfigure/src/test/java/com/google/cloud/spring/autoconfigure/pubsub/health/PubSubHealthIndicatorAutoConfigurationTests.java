@@ -35,7 +35,6 @@ import com.google.cloud.spring.pubsub.support.AcknowledgeablePubsubMessage;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -46,9 +45,6 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 /** Tests for Pub/Sub Health Indicator autoconfiguration. */
 class PubSubHealthIndicatorAutoConfigurationTests {
 
-  private static final Pattern UUID_PATTERN =
-      Pattern.compile("spring-cloud-gcp-healthcheck-[a-f0-9]{8}(-[a-f0-9]{4}){4}[a-f0-9]{8}");
-
   private final ApplicationContextRunner baseContextRunner =
       new ApplicationContextRunner()
           .withConfiguration(
@@ -57,21 +53,64 @@ class PubSubHealthIndicatorAutoConfigurationTests {
           .withBean(GcpProjectIdProvider.class, () -> () -> "fake project")
           .withBean(CredentialsProvider.class, () -> () -> TestUtils.MOCK_CREDENTIALS);
 
-  @SuppressWarnings("unchecked")
   @Test
-  void healthIndicatorPresent_defaults() throws Exception {
+  void healthIndicatorAbsent_whenSubscriptionNotConfigured() {
     PubSubTemplate mockPubSubTemplate = mock(PubSubTemplate.class);
 
     this.baseContextRunner
         .withBean("pubSubTemplate", PubSubTemplate.class, () -> mockPubSubTemplate)
         .run(
             ctx -> {
+              assertThat(ctx).doesNotHaveBean(PubSubHealthIndicator.class);
+              assertThat(ctx).doesNotHaveBean("pubSubHealthContributor");
+            });
+  }
+
+  @Test
+  void healthIndicatorAbsent_whenSubscriptionBlank() {
+    PubSubTemplate mockPubSubTemplate = mock(PubSubTemplate.class);
+
+    this.baseContextRunner
+        .withBean("pubSubTemplate", PubSubTemplate.class, () -> mockPubSubTemplate)
+        .withPropertyValues("spring.cloud.gcp.pubsub.health.subscription=   ")
+        .run(
+            ctx -> {
+              assertThat(ctx).doesNotHaveBean(PubSubHealthIndicator.class);
+              assertThat(ctx).doesNotHaveBean("pubSubHealthContributor");
+            });
+  }
+
+  @Test
+  void healthIndicatorPresent_whenSubscriptionConfiguredWithDefaultProperties() {
+    PubSubTemplate mockPubSubTemplate = mock(PubSubTemplate.class);
+
+    this.baseContextRunner
+        .withBean("pubSubTemplate", PubSubTemplate.class, () -> mockPubSubTemplate)
+        .withPropertyValues("spring.cloud.gcp.pubsub.health.subscription=test")
+        .run(
+            ctx -> {
               PubSubHealthIndicator healthIndicator = ctx.getBean(PubSubHealthIndicator.class);
               assertThat(healthIndicator).isNotNull();
-              assertThat(healthIndicator.getSubscription()).matches(UUID_PATTERN);
+              assertThat(healthIndicator.getSubscription()).isEqualTo("test");
               assertThat(healthIndicator.getTimeoutMillis()).isEqualTo(5000);
               assertThat(healthIndicator.isAcknowledgeMessages()).isFalse();
-              assertThat(healthIndicator.isSpecifiedSubscription()).isFalse();
+              assertThat(healthIndicator.isSpecifiedSubscription()).isTrue();
+            });
+  }
+
+  @Test
+  void healthIndicatorDisabled_whenManagementHealthDisabled() {
+    PubSubTemplate mockPubSubTemplate = mock(PubSubTemplate.class);
+
+    this.baseContextRunner
+        .withBean("pubSubTemplate", PubSubTemplate.class, () -> mockPubSubTemplate)
+        .withPropertyValues(
+            "management.health.pubsub.enabled=false",
+            "spring.cloud.gcp.pubsub.health.subscription=test")
+        .run(
+            ctx -> {
+              assertThat(ctx).doesNotHaveBean(PubSubHealthIndicator.class);
+              assertThat(ctx).doesNotHaveBean("pubSubHealthContributor");
             });
   }
 
@@ -139,7 +178,9 @@ class PubSubHealthIndicatorAutoConfigurationTests {
         .withBean("pubSubTemplate1", PubSubTemplate.class, () -> mock(PubSubTemplate.class))
         .withBean("pubSubTemplate2", PubSubTemplate.class, () -> mock(PubSubTemplate.class))
         .withBean(PubSubHealthIndicator.class, () -> userHealthIndicator)
-        .withPropertyValues("management.health.pubsub.enabled=true")
+        .withPropertyValues(
+            "management.health.pubsub.enabled=true",
+            "spring.cloud.gcp.pubsub.health.subscription=test")
         .run(
             ctx -> {
               assertThat(ctx).doesNotHaveBean("pubSubHealthContributor");
@@ -152,7 +193,9 @@ class PubSubHealthIndicatorAutoConfigurationTests {
   void healthIndicatorDisabledWhenPubSubTurnedOff() {
     this.baseContextRunner
         .withPropertyValues(
-            "management.health.pubsub.enabled=true", "spring.cloud.gcp.pubsub.enabled=false")
+            "management.health.pubsub.enabled=true",
+            "spring.cloud.gcp.pubsub.health.subscription=test",
+            "spring.cloud.gcp.pubsub.enabled=false")
         .run(
             ctx -> {
               assertThat(ctx.getBeansOfType(PubSubHealthIndicator.class)).isEmpty();

@@ -22,17 +22,25 @@ import java.util.Map;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
+import org.springframework.boot.autoconfigure.condition.ConditionMessage;
+import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.health.autoconfigure.contributor.CompositeHealthContributorConfiguration;
 import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEnabledHealthIndicator;
 import org.springframework.boot.health.autoconfigure.contributor.HealthContributorAutoConfiguration;
 import org.springframework.boot.health.contributor.HealthContributor;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 /**
  * {@link HealthContributorAutoConfiguration Auto-configuration} for {@link PubSubHealthIndicator}.
@@ -43,6 +51,9 @@ import org.springframework.util.Assert;
 @ConditionalOnClass({HealthIndicator.class, PubSubTemplate.class})
 @ConditionalOnBean(PubSubTemplate.class)
 @ConditionalOnEnabledHealthIndicator("pubsub")
+// Require an explicit subscription so Actuator health checks do not probe random nonexistent
+// subscriptions.
+@Conditional(PubSubHealthIndicatorAutoConfiguration.OnSubscriptionConfiguredCondition.class)
 @AutoConfigureBefore(HealthContributorAutoConfiguration.class)
 @AutoConfigureAfter(GcpPubSubAutoConfiguration.class)
 @EnableConfigurationProperties(PubSubHealthIndicatorProperties.class)
@@ -65,5 +76,35 @@ public class PubSubHealthIndicatorAutoConfiguration
   public HealthContributor pubSubHealthContributor(Map<String, PubSubTemplate> pubSubTemplates) {
     Assert.notNull(pubSubTemplates, "pubSubTemplates must be provided");
     return createContributor(pubSubTemplates);
+  }
+
+  /**
+   * Condition matching when {@code spring.cloud.gcp.pubsub.health.subscription} is configured with
+   * non-blank text.
+   */
+  static class OnSubscriptionConfiguredCondition extends SpringBootCondition {
+
+    private static final String SUBSCRIPTION_PROPERTY =
+        "spring.cloud.gcp.pubsub.health.subscription";
+
+    /** Evaluates whether an explicit Pub/Sub health check subscription is configured. */
+    @Override
+    public ConditionOutcome getMatchOutcome(
+        ConditionContext context, AnnotatedTypeMetadata metadata) {
+      String subscription =
+          Binder.get(context.getEnvironment())
+              .bind(SUBSCRIPTION_PROPERTY, String.class)
+              .orElse(null);
+      // Match only when a non-blank subscription name is provided.
+      if (StringUtils.hasText(subscription)) {
+        return ConditionOutcome.match(
+            ConditionMessage.forCondition("Pub/Sub Health Subscription")
+                .foundExactly(SUBSCRIPTION_PROPERTY));
+      }
+      return ConditionOutcome.noMatch(
+          ConditionMessage.forCondition("Pub/Sub Health Subscription")
+              .didNotFind(SUBSCRIPTION_PROPERTY)
+              .atAll());
+    }
   }
 }
