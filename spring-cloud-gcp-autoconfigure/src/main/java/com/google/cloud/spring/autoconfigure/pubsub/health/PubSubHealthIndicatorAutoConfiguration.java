@@ -16,6 +16,7 @@
 
 package com.google.cloud.spring.autoconfigure.pubsub.health;
 
+import com.google.api.core.ObsoleteApi;
 import com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubAutoConfiguration;
 import com.google.cloud.spring.pubsub.core.PubSubTemplate;
 import java.util.Map;
@@ -45,8 +46,16 @@ import org.springframework.util.StringUtils;
 /**
  * {@link HealthContributorAutoConfiguration Auto-configuration} for {@link PubSubHealthIndicator}.
  *
+ * <p>This auto-configuration is obsolete and will be deprecated and removed in a future major
+ * release along with {@link PubSubHealthIndicator}. Use passive monitoring metrics or {@link
+ * PubSubSubscriptionHealthIndicatorAutoConfiguration} instead.
+ *
  * @since 1.2.2
  */
+@ObsoleteApi(
+    "Will be deprecated and removed in a future major release along with PubSubHealthIndicator."
+        + " Use passive monitoring metrics or PubSubSubscriptionHealthIndicatorAutoConfiguration"
+        + " instead.")
 @AutoConfiguration
 @ConditionalOnClass({HealthIndicator.class, PubSubTemplate.class})
 @ConditionalOnBean(PubSubTemplate.class)
