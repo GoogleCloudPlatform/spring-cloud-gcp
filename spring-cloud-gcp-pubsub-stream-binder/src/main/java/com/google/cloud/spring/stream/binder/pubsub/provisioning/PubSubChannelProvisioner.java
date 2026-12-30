@@ -26,13 +26,13 @@ import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubConsumerPro
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubProducerProperties;
 import com.google.pubsub.v1.DeadLetterPolicy;
 import com.google.pubsub.v1.ExpirationPolicy;
-import com.google.pubsub.v1.ProjectSubscriptionName;
 import com.google.pubsub.v1.Subscription;
 import com.google.pubsub.v1.Topic;
 import com.google.pubsub.v1.TopicName;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.cloud.stream.binder.ExtendedConsumerProperties;
@@ -129,123 +129,87 @@ public class PubSubChannelProvisioner
   }
 
   Topic ensureTopicExists(String topicName, boolean autoCreate) {
-    Topic topic = getTopicForAutoCreate(topicName, autoCreate);
-    if (topic != null) {
-      return topic;
+    return ensureResourceExists(
+        "topic",
+        topicName,
+        autoCreate,
+        () -> this.pubSubAdmin.getTopic(topicName),
+        () -> this.pubSubAdmin.createTopic(topicName),
+        () -> {
+          String projectId = this.pubSubAdmin.getProjectId();
+          String resolvedName =
+              StringUtils.hasText(projectId)
+                  ? PubSubTopicUtils.toTopicName(topicName, projectId).toString()
+                  : topicName;
+          return Topic.newBuilder().setName(resolvedName).build();
+        });
+  }
+
+  Subscription ensureSubscriptionExists(
+      String subscriptionName, String topicName, PubSubConsumerProperties properties) {
+    return ensureResourceExists(
+        "subscription",
+        subscriptionName,
+        true,
+        () -> this.pubSubAdmin.getSubscription(subscriptionName),
+        () -> createSubscription(subscriptionName, topicName, properties),
+        () -> {
+          String projectId = this.pubSubAdmin.getProjectId();
+          String resolvedName =
+              StringUtils.hasText(projectId)
+                  ? PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId)
+                      .toString()
+                  : subscriptionName;
+          return Subscription.newBuilder().setName(resolvedName).build();
+        });
+  }
+
+  /**
+   * Ensures a Pub/Sub topic or subscription exists, falling back to creation when auto-creation is
+   * enabled and lookup returns {@code null} or scrubbed {@code PERMISSION_DENIED}.
+   */
+  private <T> T ensureResourceExists(
+      String resourceType,
+      String resourceName,
+      boolean autoCreate,
+      Supplier<T> getter,
+      Supplier<T> creator,
+      Supplier<T> fallbackSupplier) {
+    try {
+      T resource = getter.get();
+      if (resource != null) {
+        return resource;
+      }
+    } catch (ApiException ex) {
+      // Under Pub/Sub error scrubbing, missing resources return PERMISSION_DENIED when callers lack
+      // project-level get permissions; proceed to creation when auto-creation is enabled.
+      if (!autoCreate || !isPermissionDenied(ex)) {
+        throw ex;
+      }
     }
 
     if (autoCreate) {
       try {
-        return this.pubSubAdmin.createTopic(topicName);
+        return creator.get();
       } catch (AlreadyExistsException alreadyExistsException) {
-        // Retry lookup once when racing with another instance or when the topic already exists.
+        // Retry lookup once when another instance created the resource concurrently or the resource
+        // already exists without get permission.
         try {
-          Topic existing = this.pubSubAdmin.getTopic(topicName);
+          T existing = getter.get();
           if (existing != null) {
             return existing;
           }
         } catch (ApiException ex) {
-          // If lookup returns PERMISSION_DENIED after AlreadyExistsException, the topic is
-          // confirmed to exist; synthesize a Topic carrying its canonical name.
+          // Confirmed to exist by AlreadyExistsException; synthesize a resource carrying its
+          // canonical name if lookup still returns PERMISSION_DENIED.
           if (isPermissionDenied(ex)) {
-            return Topic.newBuilder().setName(resolveTopicName(topicName)).build();
+            return fallbackSupplier.get();
           }
           throw ex;
         }
       }
     }
-    throw new ProvisioningException("Non-existing '" + topicName + "' topic.");
-  }
-
-  Subscription ensureSubscriptionExists(
-      String subscriptionName, String topicName, PubSubConsumerProperties properties) {
-    Subscription subscription = getSubscriptionForAutoCreate(subscriptionName);
-    if (subscription != null) {
-      return subscription;
-    }
-    try {
-      return createSubscription(subscriptionName, topicName, properties);
-    } catch (AlreadyExistsException alreadyExistsException) {
-      // Retry lookup once when another instance created the subscription concurrently.
-      try {
-        Subscription existing = this.pubSubAdmin.getSubscription(subscriptionName);
-        if (existing != null) {
-          return existing;
-        }
-      } catch (ApiException ex) {
-        // If lookup returns PERMISSION_DENIED after AlreadyExistsException, the subscription is
-        // confirmed to exist; synthesize a Subscription carrying its canonical name.
-        if (isPermissionDenied(ex)) {
-          return Subscription.newBuilder()
-              .setName(resolveSubscriptionName(subscriptionName))
-              .build();
-        }
-        throw ex;
-      }
-      throw new ProvisioningException("Non-existing '" + subscriptionName + "' subscription.");
-    }
-  }
-
-  /**
-   * Resolves a topic name to its fully qualified resource name when {@link
-   * PubSubAdmin#getProjectId()} is available.
-   */
-  private String resolveTopicName(String topicName) {
-    if (TopicName.isParsableFrom(topicName)) {
-      return topicName;
-    }
-    String projectId = this.pubSubAdmin.getProjectId();
-    return StringUtils.hasText(projectId)
-        ? PubSubTopicUtils.toTopicName(topicName, projectId).toString()
-        : topicName;
-  }
-
-  /**
-   * Resolves a subscription name to its fully qualified resource name when {@link
-   * PubSubAdmin#getProjectId()} is available.
-   */
-  private String resolveSubscriptionName(String subscriptionName) {
-    if (ProjectSubscriptionName.isParsableFrom(subscriptionName)) {
-      return subscriptionName;
-    }
-    String projectId = this.pubSubAdmin.getProjectId();
-    return StringUtils.hasText(projectId)
-        ? PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId).toString()
-        : subscriptionName;
-  }
-
-  /**
-   * Looks up a topic, returning {@code null} on {@code PERMISSION_DENIED} when auto-creation is
-   * enabled so callers without project-level {@code pubsub.topics.get} can proceed to create a
-   * missing topic under Pub/Sub error scrubbing.
-   */
-  private Topic getTopicForAutoCreate(String topicName, boolean autoCreate) {
-    try {
-      return this.pubSubAdmin.getTopic(topicName);
-    } catch (ApiException ex) {
-      // Fall back to createTopic on scrubbed PERMISSION_DENIED when auto-creation is allowed.
-      if (autoCreate && isPermissionDenied(ex)) {
-        return null;
-      }
-      throw ex;
-    }
-  }
-
-  /**
-   * Looks up a subscription, returning {@code null} on {@code PERMISSION_DENIED} so callers without
-   * project-level {@code pubsub.subscriptions.get} can proceed to create a missing subscription
-   * under Pub/Sub error scrubbing.
-   */
-  private Subscription getSubscriptionForAutoCreate(String subscriptionName) {
-    try {
-      return this.pubSubAdmin.getSubscription(subscriptionName);
-    } catch (ApiException ex) {
-      // Fall back to createSubscription on scrubbed PERMISSION_DENIED during auto-creation.
-      if (isPermissionDenied(ex)) {
-        return null;
-      }
-      throw ex;
-    }
+    throw new ProvisioningException("Non-existing '" + resourceName + "' " + resourceType + ".");
   }
 
   /** Returns whether the given {@link ApiException} carries {@code PERMISSION_DENIED}. */
