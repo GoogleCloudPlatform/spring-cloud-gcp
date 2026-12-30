@@ -207,6 +207,8 @@ The `PublisherCustomizer` beans may be annotated with Spring Framework's `@Order
 
 ==== Cloud Pub/Sub Health Indicator
 
+WARNING: The `pubsub` health indicator (`PubSubHealthIndicator`) is obsolete and will be deprecated and removed in a future major release. Actively probing Cloud Pub/Sub from `/actuator/health` can cause cascading restarts or traffic draining during transient dependency issues when wired to liveness or readiness probes. Prefer passive monitoring metrics or the `pubsub-subscriber` health indicator instead.
+
 If you are using Spring Boot Actuator, you can take advantage of the Cloud Pub/Sub health indicator called `pubsub`.
 The health indicator verifies whether Cloud Pub/Sub is up and accessible by your application.
 To enable it, add the https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#production-ready[Spring Boot Actuator] to your project and configure `spring.cloud.gcp.pubsub.health.subscription` with the subscription to check.

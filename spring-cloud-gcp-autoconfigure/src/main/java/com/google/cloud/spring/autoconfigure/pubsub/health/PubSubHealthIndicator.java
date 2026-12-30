@@ -16,6 +16,7 @@
 
 package com.google.cloud.spring.autoconfigure.pubsub.health;
 
+import com.google.api.core.ObsoleteApi;
 import com.google.api.gax.rpc.ApiException;
 import com.google.api.gax.rpc.StatusCode;
 import com.google.api.gax.rpc.StatusCode.Code;
@@ -51,8 +52,17 @@ import org.springframework.util.StringUtils;
  * {@code acknowledgeMessages} option to "true". However, take care not to configure a subscription
  * that has a business impact, or leave the custom subscription out completely.
  *
+ * <p>This health indicator is obsolete and will be deprecated and removed in a future major
+ * release. Actively probing Cloud Pub/Sub from {@code /actuator/health} can trigger cascading
+ * restarts or traffic draining during transient dependency issues. Use passive monitoring metrics
+ * or {@link PubSubSubscriptionHealthIndicator} instead.
+ *
  * @since 1.2.2
  */
+@ObsoleteApi(
+    "Actively probing Cloud Pub/Sub from /actuator/health is obsolete and will be deprecated and"
+        + " removed in a future major release. Use passive monitoring metrics or"
+        + " PubSubSubscriptionHealthIndicator instead.")
 public class PubSubHealthIndicator extends AbstractHealthIndicator {
 
   /** Template used when performing health check calls. */

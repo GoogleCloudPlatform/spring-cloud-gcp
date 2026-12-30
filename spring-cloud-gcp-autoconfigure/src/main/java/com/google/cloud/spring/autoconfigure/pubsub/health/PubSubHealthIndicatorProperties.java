@@ -16,9 +16,17 @@
 
 package com.google.cloud.spring.autoconfigure.pubsub.health;
 
+import com.google.api.core.ObsoleteApi;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Properties for Pub/Sub Health Indicator. */
+/**
+ * Properties for Pub/Sub Health Indicator.
+ *
+ * <p>Obsolete and will be deprecated and removed in a future major release along with {@link
+ * PubSubHealthIndicator}.
+ */
+@ObsoleteApi(
+    "Will be deprecated and removed in a future major release along with PubSubHealthIndicator.")
 @ConfigurationProperties("spring.cloud.gcp.pubsub.health")
 public class PubSubHealthIndicatorProperties {
 
