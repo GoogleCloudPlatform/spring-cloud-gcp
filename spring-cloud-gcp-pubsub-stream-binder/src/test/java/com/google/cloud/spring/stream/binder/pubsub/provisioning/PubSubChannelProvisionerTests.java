@@ -21,12 +21,16 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.google.api.gax.grpc.GrpcStatusCode;
 import com.google.api.gax.rpc.AlreadyExistsException;
+import com.google.api.gax.rpc.ApiException;
+import com.google.api.gax.rpc.PermissionDeniedException;
 import com.google.cloud.spring.pubsub.PubSubAdmin;
 import com.google.cloud.spring.pubsub.support.PubSubSubscriptionUtils;
 import com.google.cloud.spring.pubsub.support.PubSubTopicUtils;
@@ -35,6 +39,7 @@ import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubProducerPro
 import com.google.pubsub.v1.DeadLetterPolicy;
 import com.google.pubsub.v1.Subscription;
 import com.google.pubsub.v1.Topic;
+import io.grpc.Status.Code;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -388,5 +393,134 @@ class PubSubChannelProvisionerTests {
             "topic_A", extendedProducerProperties);
 
     assertThat(destination.getName()).isEqualTo("topic_A");
+  }
+
+  @Test
+  void testEnsureTopicExists_permissionDeniedOnGet_createsTopicWhenAutoCreateTrue() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    Topic createdTopic = Topic.newBuilder().setName("projects/test-project/topics/topic_A").build();
+    when(this.pubSubAdminMock.getTopic("topic_A")).thenThrow(permissionDenied);
+    when(this.pubSubAdminMock.createTopic("topic_A")).thenReturn(createdTopic);
+
+    Topic result = this.pubSubChannelProvisioner.ensureTopicExists("topic_A", true);
+
+    assertThat(result).isEqualTo(createdTopic);
+    verify(this.pubSubAdminMock).createTopic("topic_A");
+  }
+
+  @Test
+  void testEnsureTopicExists_permissionDeniedOnGet_rethrowsWhenAutoCreateFalse() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getTopic("topic_A")).thenThrow(permissionDenied);
+
+    assertThatExceptionOfType(PermissionDeniedException.class)
+        .isThrownBy(() -> this.pubSubChannelProvisioner.ensureTopicExists("topic_A", false));
+    verify(this.pubSubAdminMock, never()).createTopic("topic_A");
+  }
+
+  @Test
+  void testEnsureTopicExists_otherApiExceptionOnGet_rethrows() {
+    ApiException unavailable = new ApiException(null, GrpcStatusCode.of(Code.UNAVAILABLE), true);
+    when(this.pubSubAdminMock.getTopic("topic_A")).thenThrow(unavailable);
+
+    assertThatExceptionOfType(ApiException.class)
+        .isThrownBy(() -> this.pubSubChannelProvisioner.ensureTopicExists("topic_A", true));
+    verify(this.pubSubAdminMock, never()).createTopic("topic_A");
+  }
+
+  @Test
+  void testEnsureTopicExists_permissionDeniedOnGetAndCreate_rethrows() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getTopic("topic_A")).thenThrow(permissionDenied);
+    when(this.pubSubAdminMock.createTopic("topic_A")).thenThrow(permissionDenied);
+
+    assertThatExceptionOfType(PermissionDeniedException.class)
+        .isThrownBy(() -> this.pubSubChannelProvisioner.ensureTopicExists("topic_A", true));
+  }
+
+  @Test
+  void testEnsureSubscriptionExists_permissionDeniedOnGet_createsSubscription() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getSubscription("subscription_A")).thenThrow(permissionDenied);
+
+    Subscription result =
+        this.pubSubChannelProvisioner.ensureSubscriptionExists(
+            "subscription_A", "topic_A", this.pubSubConsumerProperties);
+
+    assertThat(result.getName()).isEqualTo("projects/test-project/subscriptions/subscription_A");
+    verify(this.pubSubAdminMock).createSubscription(any());
+  }
+
+  @Test
+  void testEnsureSubscriptionExists_otherApiExceptionOnGet_rethrows() {
+    ApiException unavailable = new ApiException(null, GrpcStatusCode.of(Code.UNAVAILABLE), true);
+    when(this.pubSubAdminMock.getSubscription("subscription_A")).thenThrow(unavailable);
+
+    assertThatExceptionOfType(ApiException.class)
+        .isThrownBy(
+            () ->
+                this.pubSubChannelProvisioner.ensureSubscriptionExists(
+                    "subscription_A", "topic_A", this.pubSubConsumerProperties));
+    verify(this.pubSubAdminMock, never()).createSubscription(any());
+  }
+
+  @Test
+  void testEnsureSubscriptionExists_concurrentSubscriptionCreation() {
+    Subscription existing =
+        Subscription.newBuilder().setName("subscription_A").setTopic("topic_A").build();
+    when(this.pubSubAdminMock.getSubscription("subscription_A"))
+        .thenReturn(null)
+        .thenReturn(existing);
+    doThrow(AlreadyExistsException.class).when(this.pubSubAdminMock).createSubscription(any());
+
+    Subscription result =
+        this.pubSubChannelProvisioner.ensureSubscriptionExists(
+            "subscription_A", "topic_A", this.pubSubConsumerProperties);
+
+    assertThat(result).isEqualTo(existing);
+  }
+
+  @Test
+  void testEnsureSubscriptionExists_concurrentSubscriptionCreation_stillMissingThrows() {
+    when(this.pubSubAdminMock.getSubscription("subscription_A")).thenReturn(null);
+    doThrow(AlreadyExistsException.class).when(this.pubSubAdminMock).createSubscription(any());
+
+    assertThatExceptionOfType(ProvisioningException.class)
+        .isThrownBy(
+            () ->
+                this.pubSubChannelProvisioner.ensureSubscriptionExists(
+                    "subscription_A", "topic_A", this.pubSubConsumerProperties));
+  }
+
+  @Test
+  void testEnsureTopicExists_permissionDeniedAndAlreadyExists_returnsResolvedTopic() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getProjectId()).thenReturn("test-project");
+    when(this.pubSubAdminMock.getTopic("topic_A")).thenThrow(permissionDenied);
+    when(this.pubSubAdminMock.createTopic("topic_A")).thenThrow(AlreadyExistsException.class);
+
+    Topic result = this.pubSubChannelProvisioner.ensureTopicExists("topic_A", true);
+
+    assertThat(result.getName()).isEqualTo("projects/test-project/topics/topic_A");
+  }
+
+  @Test
+  void testEnsureSubscriptionExists_permissionDeniedAndAlreadyExists_returnsResolvedSubscription() {
+    PermissionDeniedException permissionDenied =
+        new PermissionDeniedException(null, GrpcStatusCode.of(Code.PERMISSION_DENIED), false);
+    when(this.pubSubAdminMock.getProjectId()).thenReturn("test-project");
+    when(this.pubSubAdminMock.getSubscription("subscription_A")).thenThrow(permissionDenied);
+    doThrow(AlreadyExistsException.class).when(this.pubSubAdminMock).createSubscription(any());
+
+    Subscription result =
+        this.pubSubChannelProvisioner.ensureSubscriptionExists(
+            "subscription_A", "topic_A", this.pubSubConsumerProperties);
+
+    assertThat(result.getName()).isEqualTo("projects/test-project/subscriptions/subscription_A");
   }
 }

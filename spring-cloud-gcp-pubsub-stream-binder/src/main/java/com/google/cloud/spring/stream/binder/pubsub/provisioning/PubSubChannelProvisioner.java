@@ -17,7 +17,11 @@
 package com.google.cloud.spring.stream.binder.pubsub.provisioning;
 
 import com.google.api.gax.rpc.AlreadyExistsException;
+import com.google.api.gax.rpc.ApiException;
+import com.google.api.gax.rpc.StatusCode;
 import com.google.cloud.spring.pubsub.PubSubAdmin;
+import com.google.cloud.spring.pubsub.support.PubSubSubscriptionUtils;
+import com.google.cloud.spring.pubsub.support.PubSubTopicUtils;
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubConsumerProperties;
 import com.google.cloud.spring.stream.binder.pubsub.properties.PubSubProducerProperties;
 import com.google.pubsub.v1.DeadLetterPolicy;
@@ -28,6 +32,7 @@ import com.google.pubsub.v1.TopicName;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.cloud.stream.binder.ExtendedConsumerProperties;
@@ -124,30 +129,93 @@ public class PubSubChannelProvisioner
   }
 
   Topic ensureTopicExists(String topicName, boolean autoCreate) {
-    Topic topic = this.pubSubAdmin.getTopic(topicName);
-    if (topic != null) {
-      return topic;
-    }
-
-    if (autoCreate) {
-      try {
-        return this.pubSubAdmin.createTopic(topicName);
-      } catch (AlreadyExistsException alreadyExistsException) {
-        // Sometimes 2+ instances of this application will race to create the topic, so this ensures
-        // we retry in the non-winning instances. In the rare case it fails, we throw an exception.
-        return ensureTopicExists(topicName, false);
-      }
-    }
-    throw new ProvisioningException("Non-existing '" + topicName + "' topic.");
+    return ensureResourceExists(
+        "topic",
+        topicName,
+        autoCreate,
+        () -> this.pubSubAdmin.getTopic(topicName),
+        () -> this.pubSubAdmin.createTopic(topicName),
+        () -> {
+          String projectId = this.pubSubAdmin.getProjectId();
+          String resolvedName =
+              StringUtils.hasText(projectId)
+                  ? PubSubTopicUtils.toTopicName(topicName, projectId).toString()
+                  : topicName;
+          return Topic.newBuilder().setName(resolvedName).build();
+        });
   }
 
   Subscription ensureSubscriptionExists(
       String subscriptionName, String topicName, PubSubConsumerProperties properties) {
-    Subscription subscription = this.pubSubAdmin.getSubscription(subscriptionName);
-    if (subscription == null) {
-      return createSubscription(subscriptionName, topicName, properties);
+    return ensureResourceExists(
+        "subscription",
+        subscriptionName,
+        true,
+        () -> this.pubSubAdmin.getSubscription(subscriptionName),
+        () -> createSubscription(subscriptionName, topicName, properties),
+        () -> {
+          String projectId = this.pubSubAdmin.getProjectId();
+          String resolvedName =
+              StringUtils.hasText(projectId)
+                  ? PubSubSubscriptionUtils.toProjectSubscriptionName(subscriptionName, projectId)
+                      .toString()
+                  : subscriptionName;
+          return Subscription.newBuilder().setName(resolvedName).build();
+        });
+  }
+
+  /**
+   * Ensures a Pub/Sub topic or subscription exists, falling back to creation when auto-creation is
+   * enabled and lookup returns {@code null} or scrubbed {@code PERMISSION_DENIED}.
+   */
+  private <T> T ensureResourceExists(
+      String resourceType,
+      String resourceName,
+      boolean autoCreate,
+      Supplier<T> getter,
+      Supplier<T> creator,
+      Supplier<T> fallbackSupplier) {
+    try {
+      T resource = getter.get();
+      if (resource != null) {
+        return resource;
+      }
+    } catch (ApiException ex) {
+      // Under Pub/Sub error scrubbing, missing resources return PERMISSION_DENIED when callers lack
+      // project-level get permissions; proceed to creation when auto-creation is enabled.
+      if (!autoCreate || !isPermissionDenied(ex)) {
+        throw ex;
+      }
     }
-    return subscription;
+
+    if (autoCreate) {
+      try {
+        return creator.get();
+      } catch (AlreadyExistsException alreadyExistsException) {
+        // Retry lookup once when another instance created the resource concurrently or the resource
+        // already exists without get permission.
+        try {
+          T existing = getter.get();
+          if (existing != null) {
+            return existing;
+          }
+        } catch (ApiException ex) {
+          // Confirmed to exist by AlreadyExistsException; synthesize a resource carrying its
+          // canonical name if lookup still returns PERMISSION_DENIED.
+          if (isPermissionDenied(ex)) {
+            return fallbackSupplier.get();
+          }
+          throw ex;
+        }
+      }
+    }
+    throw new ProvisioningException("Non-existing '" + resourceName + "' " + resourceType + ".");
+  }
+
+  /** Returns whether the given {@link ApiException} carries {@code PERMISSION_DENIED}. */
+  private static boolean isPermissionDenied(ApiException ex) {
+    return ex.getStatusCode() != null
+        && ex.getStatusCode().getCode() == StatusCode.Code.PERMISSION_DENIED;
   }
 
   private Subscription createSubscription(

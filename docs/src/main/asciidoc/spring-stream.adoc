@@ -35,6 +35,8 @@ NOTE: Partitioning is currently not supported by this binder.
 You can configure the Spring Cloud Stream Binder for Google Cloud Pub/Sub to automatically generate the underlying resources, like the Google Cloud Pub/Sub topics and subscriptions for producers and consumers.
 For that, you can use the `spring.cloud.stream.gcp.pubsub.bindings.<consumer/produer name>.<consumer|producer>.auto-create-resources` property, which is turned ON by default.
 
+NOTE: If your topics and subscriptions are pre-provisioned and your application runs with least-privilege IAM permissions (without topic or subscription creation permissions), set `auto-create-resources` to `false`.
+
 NOTE: For more info about consumer/producer naming convention, please refer to https://docs.spring.io/spring-cloud-stream/docs/current/reference/html/spring-cloud-stream.html#_functional_binding_names[Functional binding names].
 
 Starting with version 1.1, these and other binder properties can be configured globally for all the bindings, e.g. `spring.cloud.stream.gcp.pubsub.default.consumer.auto-create-resources`.
